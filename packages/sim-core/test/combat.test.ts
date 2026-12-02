@@ -113,6 +113,15 @@ test("bullet terrain collision checks swept path to prevent tunneling", () => {
     assert.equal(result.kind, "hit_terrain");
 });
 
+test("terrain collision checks all four tiles under a bullet at a tile intersection", () => {
+    const bullet = mkBullet({ x: 94, y: 94, speed: 0 });
+    for (const [blockedX, blockedY] of [[1, 1], [1, 2], [2, 1], [2, 2]]) {
+        const result = stepBulletAndResolve(bullet, 100, 2000, 2000, [], [], [],
+            (tileX, tileY) => tileX === blockedX && tileY === blockedY);
+        assert.equal(result.kind, "hit_terrain", `blocked tile ${blockedX},${blockedY}`);
+    }
+});
+
 test("bullet collides with full building tile footprint at corners", () => {
     const result = stepBulletAndResolve(
         mkBullet({

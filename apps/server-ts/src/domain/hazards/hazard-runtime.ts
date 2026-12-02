@@ -106,19 +106,20 @@ const detonateBomb = (
     hazardId: string,
     hazard: RuntimeHazard
 ): boolean => {
+    // Damage can kill another bomb owner and re-enter the detonation path.
+    if (!state.hazards.delete(hazardId)) {
+        return false;
+    }
     const centerTileX = toTileCenter(hazard.x);
     const centerTileY = toTileCenter(hazard.y);
 
     const snapshotDirty = damagePlayersInBombRadius(state, emitter, config, hazard, centerTileX, centerTileY);
     removeStructuresInBombRadius(state, emitter, centerTileX, centerTileY);
 
-    if (state.hazards.has(hazardId)) {
-        state.hazards.delete(hazardId);
-        emitter.emit("hazard.remove", {
-            id: hazardId,
-            reason: "detonated"
-        });
-    }
+    emitter.emit("hazard.remove", {
+        id: hazardId,
+        reason: "detonated"
+    });
     return snapshotDirty;
 };
 
@@ -179,10 +180,9 @@ const triggerProximityHazard = (
         triggered = true;
         break;
     }
-    if (!triggered) {
-        return false;
+    if (triggered && state.hazards.has(hazard.id)) {
+        triggerHazardReveal(state, emitter, hazard);
     }
-    triggerHazardReveal(state, emitter, hazard);
     return snapshotDirty;
 };
 
@@ -242,7 +242,7 @@ export const detonateActiveBombsOwnedBy = (
     ownerId: string
 ): boolean => {
     let snapshotDirty = false;
-    for (const [hazardId, hazard] of Array.from(state.hazards.entries())) {
+    for (const [hazardId, hazard] of state.hazards) {
         if (hazard.ownerId !== ownerId || hazard.type !== ITEM_TYPE_BOMB || !hazard.active || !hazard.armed) {
             continue;
         }

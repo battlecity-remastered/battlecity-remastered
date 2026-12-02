@@ -186,6 +186,7 @@ export class GameRuntime {
             const state = readRuntimeState(this.stateRef);
             tickBullets(state, this.config, this.emitter);
             tickRuntimeSystems(state, this.config, this.emitter, this.config.bulletTickMs);
+            // Include the bots' final poses in the same snapshot as the human players.
             emitPlayersSnapshot(state, this.emitter);
         });
     }

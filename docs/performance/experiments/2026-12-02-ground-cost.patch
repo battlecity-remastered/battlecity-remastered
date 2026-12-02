@@ -1,0 +1,62 @@
+--- a/apps/client-ts/src/performance/main.ts
++++ b/apps/client-ts/src/performance/main.ts
+@@ -52,6 +52,33 @@
+ inspectedRenderer = renderer;
+ const replayCombat = createCombatReplay(state, battlefield.observeServerEvent);
+ const probe = parameters.get("probe");
++const groundSubjects: Array<{mesh: THREE.Mesh; native: THREE.Material; variant: THREE.Material}> = [];
++if (probe?.startsWith("ground-")) {
++    const variants = new Map<THREE.Material, THREE.Material>();
++    scene.traverse(object => {
++        if (!(object instanceof THREE.Mesh) || !["ground", "underlay"].includes(object.userData.terrainSurface)) return;
++        const source = object.material as THREE.MeshStandardMaterial;
++        let variant = variants.get(source);
++        if (!variant) {
++            variant = source.clone();
++            variant.onBeforeCompile = (shader, renderer) => {
++                source.onBeforeCompile(shader, renderer);
++                if (probe.includes("noise")) {
++                    shader.fragmentShader = shader.fragmentShader.replace("float broad = fbm(p * 0.4);", "float broad = 0.5;").replace("float strata = fbm(p * 6.0);", "float strata = 0.5;").replace("float relief = stoneHeight(terrainPosition.xz);", "float relief = 0.015;");
++                } else if (probe.includes("unlit")) {
++                    shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight = vec3(0.1);\n#include <opaque_fragment>");
++                } else if (probe.includes("physical")) {
++                    shader.fragmentShader = shader.fragmentShader.replace("#include <roughnessmap_fragment>", "const float roughnessFactor = 0.94;").replace("#include <metalnessmap_fragment>", "const float metalnessFactor = 0.02;").replace("#include <lights_physical_fragment>", THREE.ShaderChunk.lights_physical_fragment.replace(/vec3 dxy =[^;]+;\s*float geometryRoughness =[^;]+;/, "const float geometryRoughness = 0.0;"));
++                } else if (probe.includes("lights")) {
++                    shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_begin>", THREE.ShaderChunk.lights_fragment_begin.replace("#if ( NUM_POINT_LIGHTS > 0 )", "#if 0"));
++                }
++            };
++            variant.customProgramCacheKey = () => source.customProgramCacheKey() + probe;
++            variants.set(source, variant);
++        }
++        groundSubjects.push({mesh:object, native:source, variant});
++    });
++}
+ if (probe === "half-resolution") { renderer.setPixelRatio(.5); composer.setPixelRatio(.5); battlefield.resize(); }
+ if (probe === "no-ao") composer.passes[1] = new ShaderPass(CopyShader);
+ if (probe === "no-bloom") composer.passes[2]!.enabled = false;
+@@ -94,6 +121,16 @@
+ const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+ const pendingQueries: Array<{ query: WebGLQuery; frame: number }> = [];
+ const gpuSamples: Array<{ frame: number; ms: number }> = [];
++if (parameters.get("gpuPass") === "ground" && timer) {
++    const original = renderer.renderBufferDirect.bind(renderer);
++    let active: WebGLQuery | null = null;
++    renderer.renderBufferDirect = (camera, view, geometry, material, object, group) => {
++        const ground = measured && view === scene && !scene.overrideMaterial && (object.userData.terrainSurface === "ground" || object.userData.terrainSurface === "underlay");
++        if (!ground && active) { gl.endQuery(timer.TIME_ELAPSED_EXT); pendingQueries.push({query:active,frame:currentFrame}); active = null; }
++        if (ground && !active) { active = gl.createQuery(); if(active) gl.beginQuery(timer.TIME_ELAPSED_EXT,active); }
++        original(camera,view,geometry,material,object,group);
++    };
++}
+ const pollQueries = (): void => {
+     while (pendingQueries.length && gl.getQueryParameter(pendingQueries[0]!.query, gl.QUERY_RESULT_AVAILABLE)) {
+         const item = pendingQueries.shift()!;
+@@ -115,6 +152,8 @@
+ };
+ const step = (frame: number): number => {
+     currentFrame = frame;
++    const variantFrame = ((frame % 4 === 1 || frame % 4 === 2) !== Boolean(probe?.endsWith("-flip")));
++    for (const ground of groundSubjects) ground.mesh.material = variantFrame ? ground.variant : ground.native;
+     simulationMs = (frame + 1) * 1000 / 60; updateInputs(frame);
+     const start = realNow();
+     if (delayed) {

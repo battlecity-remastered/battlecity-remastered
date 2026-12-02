@@ -10,6 +10,7 @@ import { createIndustrialDemoLayout, createDefenseDemoLayout } from "../render/t
 import { summarize } from "./statistics.js";
 import { createCombatReplay } from "./replay-combat.js";
 import { applyArrivalTransition } from "./arrival-transitions.js";
+import { createDelayedPredictionReplay } from "./delayed-prediction.js";
 
 // This separate entry drives production movement, collision, AI and rendering.
 // A fixed simulation clock/seed makes workload and screenshots repeatable;
@@ -57,6 +58,7 @@ if (probe === "no-bloom") composer.passes[2]!.enabled = false;
 if (probe === "no-shadows") renderer.shadowMap.enabled = false;
 if (probe === "opaque-front") renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.z - b.z || a.material.id - b.material.id || a.id - b.id);
 const movement = createDemoMovement(state);
+const delayed = live && parameters.get("prediction") === "delayed" ? createDelayedPredictionReplay(state) : undefined;
 const stageSamples: Record<string, number[]> = {};
 let measured = false;
 const captureStage = (name: string, elapsed: number): void => { if (measured) (stageSamples[name] ??= []).push(elapsed); };
@@ -102,7 +104,7 @@ const pollQueries = (): void => {
 const updateInputs = (frame: number): void => {
     if (live) applyArrivalTransition(state, parameters.get("transition"), frame);
     state.controls.moveForward = true;
-    state.local.direction = Math.floor(frame / 120) % 2 === 0 ? 8 : 24;
+    if (!delayed) state.local.direction = Math.floor(frame / 120) % 2 === 0 ? 8 : 24;
     state.controls.shoot = !live;
     state.ui.selectedInventoryItemType = frame % 360 < 180 ? 1 : 12;
     for (const [id, player] of state.remotePlayers) {
@@ -114,7 +116,16 @@ const updateInputs = (frame: number): void => {
 const step = (frame: number): number => {
     currentFrame = frame;
     simulationMs = (frame + 1) * 1000 / 60; updateInputs(frame);
-    const start = realNow(); movement.advanceFrame(simulationMs); captureStage("movement", realNow() - start);
+    const start = realNow();
+    if (delayed) {
+        const snapshot = delayed.advance(frame);
+        if (snapshot) {
+            const before = realNow();
+            delayed.acknowledge(snapshot);
+            captureStage("reconciliation", realNow() - before);
+        }
+    } else movement.advanceFrame(simulationMs);
+    captureStage("movement", realNow() - start);
     framePassStats = {}; const renderStart = realNow(); battlefield.render(state); captureStage("battlefield", realNow() - renderStart);
     return realNow() - start;
 };

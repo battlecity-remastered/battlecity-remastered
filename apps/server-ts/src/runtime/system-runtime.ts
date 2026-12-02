@@ -11,7 +11,6 @@ import { tickRogueBots } from "../domain/bots/RogueBotService.js";
 import { tickDefenseTurrets } from "../domain/defense/DefenseTurretService.js";
 import { tickHospitalHealing } from "../domain/health/HealingService.js";
 import { buildLobbySnapshot } from "../domain/lobby/LobbyService.js";
-import { emitPlayersSnapshot } from "./snapshot.js";
 
 export const tickRuntimeSystems = (
     state: RuntimeState,
@@ -38,9 +37,6 @@ export const tickRuntimeSystems = (
     const cityChanges = tickFakeCityLifecycle(state, config, emitter, now);
     if (cityChanges.activated.length || cityChanges.deactivated.length) emitter.emit("lobby.snapshot", buildLobbySnapshot(state, config));
     tickDefenseTurrets(state, config, emitter, now);
-    const defenderDirty = tickDefenderBots(state, config, emitter, now, config.botTickMs);
-    const rogueDirty = tickRogueBots(state, config, emitter, now, config.botTickMs);
-    if (defenderDirty || rogueDirty) {
-        emitPlayersSnapshot(state, emitter);
-    }
+    tickDefenderBots(state, config, emitter, now, config.botTickMs);
+    tickRogueBots(state, config, emitter, now, config.botTickMs);
 };

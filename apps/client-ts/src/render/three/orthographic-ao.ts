@@ -13,6 +13,10 @@ export const specialiseOrthographicAO = (ao: GTAOPass): void => {
         );
     }
     ao.gtaoMaterial.fragmentShader = ao.gtaoMaterial.fragmentShader.replace(
+        /vec4 sampleClipPos = cameraProjectionMatrix \* vec4\(sampleViewPos, 1\.\);\s+vec2 sampleUv = sampleClipPos\.xy \/ sampleClipPos\.w \* 0\.5 \+ 0\.5;/,
+        `vec2 projectionScale = vec2(cameraProjectionMatrix[0][0], cameraProjectionMatrix[1][1]);
+            vec2 sampleUv = (sampleViewPos.xy * projectionScale + cameraProjectionMatrix[3].xy) * 0.5 + 0.5;`
+    ).replace(
         "pow(float(j + 1) / float(STEPS), distanceExponent)",
         "(distanceExponent == 2.0 ? (float(j + 1) / float(STEPS)) * (float(j + 1) / float(STEPS)) : pow(float(j + 1) / float(STEPS), distanceExponent))"
     ).replace("ao = pow(ao, scale);", "if (scale != 1.0) ao = pow(ao, scale);");

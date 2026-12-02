@@ -21,6 +21,7 @@ const parameters = new URLSearchParams({ demo: mode === "demo" ? "1" : "0", prep
 if (probe || process.env.PERF_PROBE) parameters.set("probe", probe || process.env.PERF_PROBE);
 if (gpuPass || process.env.PERF_GPU_PASS) parameters.set("gpuPass", gpuPass || process.env.PERF_GPU_PASS);
 if (process.env.PERF_TRANSITION) parameters.set("transition", process.env.PERF_TRANSITION);
+if (process.env.PERF_PREDICTION) parameters.set("prediction", process.env.PERF_PREDICTION);
 await cdp.send("Page.navigate", { url: `${url}/performance.html?${parameters}` });
 for (let i = 0; i < 180; i++) {
     if (await evaluate(cdp, "Boolean(window.benchmark?.ready)")) break;

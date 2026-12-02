@@ -1,0 +1,166 @@
+--- a/apps/server-ts/src/runtime/collision-world.ts
++++ b/apps/server-ts/src/runtime/collision-world.ts
+@@ -1,16 +1,14 @@
+-import { tileToRect, type BlockingRect, type CollisionWorld } from "@battlecity/sim-core";
++import { BUILDING_FOOTPRINT_TILES, tileToRect, type BlockingRect, type CollisionWorld } from "@battlecity/sim-core";
+ import type { RuntimeConfig, RuntimeState } from "./types.js";
+ import { resolveBuildingBlockingHeightTiles } from "./blocking-height.js";
+ 
+-const BUILDING_FOOTPRINT_TILES = 3;
+ const MAP_COLLISION_RADIUS_TILES = 14;
++type TerrainColumn = { minY: number; maxY: number; blocks: BlockingRect[] };
+ 
+-export const collectCollisionBlockingRects = (
++const collectStructureBlockingRects = (
+     state: RuntimeState,
+-    config: RuntimeConfig,
+-    centerX: number,
+-    centerY: number
+-): CollisionWorld["blocks"] => {
++    config: RuntimeConfig
++): BlockingRect[] => {
+     const blocks: BlockingRect[] = [];
+ 
+     for (const building of state.buildings.values()) {
+@@ -32,24 +30,82 @@
+         }
+         blocks.push(tileToRect(Math.floor(defense.tileX), Math.floor(defense.tileY), config.tileSize));
+     }
++    return blocks;
++};
+ 
++const scanTerrainColumn = (
++    tiles: ReadonlySet<string>,
++    tileSize: number,
++    tileX: number,
++    minY: number,
++    maxY: number,
++    blocks: BlockingRect[]
++): void => {
++    const prefix = `${tileX},`;
++    for (let tileY = minY; tileY <= maxY; tileY++) {
++        if (tiles.has(prefix + tileY)) blocks.push(tileToRect(tileX, tileY, tileSize));
++    }
++};
++
++const sampleTerrainColumn = (
++    tiles: ReadonlySet<string>,
++    tileSize: number,
++    tileX: number,
++    minY: number,
++    maxY: number,
++    columns: Map<number, TerrainColumn>
++): BlockingRect[] => {
++    const previous = columns.get(tileX);
++    if (previous && previous.minY === minY && previous.maxY === maxY) return previous.blocks;
++
++    const blocks: BlockingRect[] = [];
++    if (previous) {
++        // Preserve tile order while reading only the newly exposed ends.
++        scanTerrainColumn(tiles, tileSize, tileX, minY, Math.min(maxY, previous.minY - 1), blocks);
++        const minPixelY = minY * tileSize;
++        const maxPixelY = maxY * tileSize;
++        for (const block of previous.blocks) {
++            if (block.y >= minPixelY && block.y <= maxPixelY) blocks.push(block);
++        }
++        scanTerrainColumn(tiles, tileSize, tileX, Math.max(minY, previous.maxY + 1), maxY, blocks);
++    } else {
++        scanTerrainColumn(tiles, tileSize, tileX, minY, maxY, blocks);
++    }
++    columns.set(tileX, { minY, maxY, blocks });
++    return blocks;
++};
++
++const appendTerrainBlockingRects = (
++    state: RuntimeState,
++    config: RuntimeConfig,
++    centerTileX: number,
++    centerTileY: number,
++    blocks: BlockingRect[],
++    columns?: Map<number, TerrainColumn>
++): void => {
+     const mapSize = Math.max(1, Math.floor(config.mapMax / config.tileSize));
+-    const centerTileX = Math.floor(centerX / config.tileSize);
+-    const centerTileY = Math.floor(centerY / config.tileSize);
+     const minTileX = Math.max(0, centerTileX - MAP_COLLISION_RADIUS_TILES);
+     const minTileY = Math.max(0, centerTileY - MAP_COLLISION_RADIUS_TILES);
+     const maxTileX = Math.min(mapSize - 1, centerTileX + MAP_COLLISION_RADIUS_TILES);
+     const maxTileY = Math.min(mapSize - 1, centerTileY + MAP_COLLISION_RADIUS_TILES);
+ 
+     for (let tileX = minTileX; tileX <= maxTileX; tileX += 1) {
+-        for (let tileY = minTileY; tileY <= maxTileY; tileY += 1) {
+-            if (!state.blockingTiles.has(`${tileX},${tileY}`)) {
+-                continue;
+-            }
+-            blocks.push(tileToRect(tileX, tileY, config.tileSize));
++        if (columns) {
++            blocks.push(...sampleTerrainColumn(state.blockingTiles, config.tileSize, tileX, minTileY, maxTileY, columns));
++        } else {
++            scanTerrainColumn(state.blockingTiles, config.tileSize, tileX, minTileY, maxTileY, blocks);
+         }
+     }
++};
+ 
++export const collectCollisionBlockingRects = (
++    state: RuntimeState,
++    config: RuntimeConfig,
++    centerX: number,
++    centerY: number
++): CollisionWorld["blocks"] => {
++    const blocks = collectStructureBlockingRects(state, config);
++    appendTerrainBlockingRects(state, config, Math.floor(centerX / config.tileSize), Math.floor(centerY / config.tileSize), blocks);
+     return blocks;
+ };
+ 
+@@ -65,3 +121,26 @@
+         blocks: collectCollisionBlockingRects(state, config, centerX, centerY)
+     };
+ };
++
++// The world is stable during one synchronous input packet. Keep its structure
++// rectangles and advance the terrain window as the tank crosses tile boundaries.
++export const createMovementCollisionSampler = (state: RuntimeState, config: RuntimeConfig) => {
++    const columns = new Map<number, TerrainColumn>();
++    let structures: BlockingRect[] | undefined;
++    let lastTileX = NaN;
++    let lastTileY = NaN;
++    let world: CollisionWorld | undefined;
++    return (centerX: number, centerY: number): CollisionWorld => {
++        const tileX = Math.floor(centerX / config.tileSize);
++        const tileY = Math.floor(centerY / config.tileSize);
++        if (world && tileX === lastTileX && tileY === lastTileY) return world;
++
++        structures ??= collectStructureBlockingRects(state, config);
++        const blocks = structures.slice();
++        appendTerrainBlockingRects(state, config, tileX, tileY, blocks, columns);
++        lastTileX = tileX;
++        lastTileY = tileY;
++        world = { maxX: config.mapMax, maxY: config.mapMax, blocks };
++        return world;
++    };
++};
+--- a/apps/server-ts/src/runtime/player-input-runtime.ts
++++ b/apps/server-ts/src/runtime/player-input-runtime.ts
+@@ -1,6 +1,6 @@
+ import { MAX_PENDING_TANK_INPUT_MS, stepTankInput, type TankMovementInput } from "@battlecity/sim-core";
+ import type { RuntimeConfig, RuntimePlayer, RuntimeState } from "./types.js";
+-import { buildCollisionWorld } from "./collision-world.js";
++import { buildCollisionWorld, createMovementCollisionSampler } from "./collision-world.js";
+ 
+ // Credit follows server time, bounding the total simulation a client can claim.
+ // Keep enough credit for a delayed TCP burst, without banking idle time forever.
+@@ -19,11 +19,13 @@
+     let pose = { x: player.x, y: player.y, direction: player.direction };
+     let lastSeq = player.lastMovementInputSeq ?? 0;
+     const frozen = (player.frozenUntil ?? 0) > now;
++    const sampleWorld = frames.length > 1 ? createMovementCollisionSampler(state, config) : undefined;
+     for (const frame of frames) {
+         if (frame.seq <= lastSeq) continue;
+         const dtMs = Math.min(frame.dtMs, credit);
+         player.movementClippedMs = (player.movementClippedMs ?? 0) + frame.dtMs - dtMs;
+-        const world = buildCollisionWorld(state, config, pose.x + 24, pose.y + 24);
++        const centerX = pose.x + 24, centerY = pose.y + 24;
++        const world = sampleWorld ? sampleWorld(centerX, centerY) : buildCollisionWorld(state, config, centerX, centerY);
+         pose = stepTankInput(pose, { ...frame, dtMs }, config.playerSpeed, world, frozen);
+         credit -= dtMs;
+         lastSeq = frame.seq;

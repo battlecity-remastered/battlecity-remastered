@@ -1,0 +1,113 @@
+diff --git a/apps/client-ts/src/performance/main.ts b/apps/client-ts/src/performance/main.ts
+--- a/apps/client-ts/src/performance/main.ts
++++ b/apps/client-ts/src/performance/main.ts
+@@ -10,6 +10,7 @@
+ import { summarize } from "./statistics.js";
+ import { createCombatReplay } from "./replay-combat.js";
+ import { applyArrivalTransition } from "./arrival-transitions.js";
++import { installDepthBatchProbe } from "./depth-batch-probe.js";
+ 
+ // This separate entry drives production movement, collision, AI and rendering.
+ // A fixed simulation clock/seed makes workload and screenshots repeatable;
+@@ -193,5 +194,10 @@
+ let previous = realNow();
+ const preparationStart = realNow();
+ if (parameters.get("prepare") !== "0") await battlefield.prepare(state);
++if (probe?.startsWith("depth-")) {
++    const previousSeed = seed;
++    installDepthBatchProbe(scene, renderer, composer.passes[1]!, probe);
++    seed = previousSeed;
++}
+ bench.preparationMs = realNow() - preparationStart;
+ (window as Window & { benchmark?: typeof bench }).benchmark = bench;
+diff --git a/apps/client-ts/src/performance/depth-batch-probe.ts b/apps/client-ts/src/performance/depth-batch-probe.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/client-ts/src/performance/depth-batch-probe.ts
+@@ -0,0 +1,86 @@
++import * as THREE from "three";
++import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
++import type { Pass } from "three/addons/postprocessing/Pass.js";
++
++const isCompatible = (object: THREE.Object3D): object is THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> => {
++    if (!(object instanceof THREE.Mesh) || object instanceof THREE.InstancedMesh || object instanceof THREE.BatchedMesh || object instanceof THREE.SkinnedMesh) return false;
++    const material = object.material;
++    return material instanceof THREE.MeshStandardMaterial && material.visible && material.allowOverride
++        && !material.transparent && Boolean(object.geometry.getAttribute("buildingLocalPosition"))
++        && !material.alphaTest && !material.alphaHash && !material.alphaToCoverage
++        && !material.displacementMap && !material.clippingPlanes?.length && !material.wireframe
++        && object.castShadow && !object.customDepthMaterial && !object.matrixAutoUpdate && object.layers.mask === 1
++        && !object.morphTargetInfluences?.length && object.geometry.drawRange.count === Infinity
++        && object.geometry.drawRange.start === 0 && object.matrixWorld.determinant() > 0;
++};
++
++const merge = (sources: readonly THREE.Mesh[], origin: THREE.Vector3): THREE.BufferGeometry => {
++    const transform = new THREE.Matrix4(), rebase = new THREE.Matrix4().makeTranslation(-origin.x, -origin.y, -origin.z);
++    const geometries = sources.map(source => {
++        const geometry = new THREE.BufferGeometry();
++        const position = source.geometry.getAttribute("position").clone();
++        geometry.setAttribute("position", position);
++        geometry.setIndex(source.geometry.index ?? Array.from({ length: position.count }, (_, i) => i));
++        geometry.applyMatrix4(transform.multiplyMatrices(rebase, source.matrixWorld));
++        return geometry;
++    });
++    const combined = mergeGeometries(geometries)!;
++    combined.computeBoundingSphere();
++    return combined;
++};
++
++// Fixed-scene benchmark only. Register actual rendered sources after the
++// colour batches are ready, then replace them in the two depth passes.
++export const installDepthBatchProbe = (scene: THREE.Scene, renderer: THREE.WebGLRenderer, ao: Pass, mode: string): void => {
++    type Source = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
++    const groups = new Map<string, { sources: Source[]; origin: THREE.Vector3 }>();
++    scene.traverseVisible(object => {
++        if (!isCompatible(object)) return;
++        object.geometry.computeBoundingBox();
++        if (object.geometry.boundingBox!.isEmpty()) return;
++        const center = object.geometry.boundingBox!.getCenter(new THREE.Vector3()).applyMatrix4(object.matrixWorld);
++        const x = Math.floor(center.x / 8) * 8, z = Math.floor(center.z / 8) * 8;
++        const key = `${x}/${z}/${object.material.side}/${object.material.shadowSide}/${object.renderOrder}`;
++        const group = groups.get(key) ?? { sources: [], origin: new THREE.Vector3(x, 0, z) };
++        group.sources.push(object);
++        groups.set(key, group);
++    });
++    const replacements: THREE.Mesh[] = [], sources: THREE.Mesh[] = [];
++    for (const group of groups.values()) {
++        if (group.sources.length < 2) continue;
++        const first = group.sources[0]!;
++        const material = new THREE.MeshBasicMaterial({ side: first.material.side, shadowSide: first.material.shadowSide });
++        sources.push(...group.sources);
++        const replacement = new THREE.Mesh(merge(group.sources, group.origin), material);
++        replacement.renderOrder = first.renderOrder;
++        replacement.position.copy(group.origin);
++        replacement.name = "Static depth probe";
++        replacement.castShadow = true;
++        replacement.visible = false;
++        replacement.matrixAutoUpdate = false;
++        replacement.updateMatrix();
++        replacement.updateMatrixWorld();
++        scene.add(replacement);
++        replacements.push(replacement);
++    }
++    renderer.domElement.dataset.depthBatchSources = String(sources.length);
++    renderer.domElement.dataset.depthBatchProxies = String(replacements.length);
++    const substitute = (draw: () => void): void => {
++        for (const proxy of replacements) proxy.visible = true;
++        for (const source of sources) source.layers.mask = 0;
++        try { draw(); }
++        finally {
++            for (const source of sources) source.layers.mask = 1;
++            for (const proxy of replacements) proxy.visible = false;
++        }
++    };
++    const shadows = renderer.shadowMap.render.bind(renderer.shadowMap);
++    if (mode !== "depth-ao") {
++        renderer.shadowMap.render = (...args) => {
++            if (args[1] === scene && renderer.shadowMap.needsUpdate) substitute(() => shadows(...args));
++            else shadows(...args);
++        };
++    }
++    const renderAo = ao.render.bind(ao);
++    if (mode !== "depth-shadow") ao.render = (...args) => substitute(() => renderAo(...args));
++};

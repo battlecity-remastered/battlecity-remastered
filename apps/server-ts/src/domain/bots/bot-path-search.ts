@@ -47,7 +47,7 @@ const octileHeuristic = (ax: number, ay: number, bx: number, by: number): number
     return (min * 14) + ((max - min) * 10);
 };
 
-const isWithinBounds = (tileX: number, tileY: number, bounds: PathBounds): boolean => {
+export const isWithinBounds = (tileX: number, tileY: number, bounds: PathBounds): boolean => {
     return tileX >= bounds.minTileX
         && tileX <= bounds.maxTileX
         && tileY >= bounds.minTileY

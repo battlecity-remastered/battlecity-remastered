@@ -1,5 +1,7 @@
 import { classicBulletSpeed, classicBulletRange } from "@battlecity/sim-core";
 import {
+    BUILDING_FOOTPRINT_TILES,
+    createBulletStructureFilter,
     normalizeHeading32,
     stepBulletAndResolve,
     type BulletStepResult,
@@ -34,8 +36,6 @@ const ITEM_TYPE_ROCKET = 1;
 const ITEM_TYPE_FLARE = 6;
 const ITEM_TYPE_LASER = 12;
 const TILE_SIZE = 48;
-const BUILDING_FOOTPRINT_TILES = 3;
-const REDUCED_BLOCKING_HEIGHT_TILES = 2;
 const BULLET_SWEEP_STEP_PX = 8;
 
 const resolveRequiredItemTypeForBullet = (bulletType: number): number | null => {
@@ -285,11 +285,16 @@ const handleHazardHit = (
 
 const collectCombatTargets = (
     state: RuntimeState,
-    friendlyCityId: number
+    bullet: BulletState,
+    tickMs: number
 ): CombatBuildingState[] => {
+    const mayHit = createBulletStructureFilter(bullet, tickMs);
     const targets: CombatBuildingState[] = [];
     for (const building of state.buildings.values()) {
-        const blockingHeightTiles = resolveBuildingBlockingHeightTiles(building.type, REDUCED_BLOCKING_HEIGHT_TILES);
+        const blockingHeightTiles = resolveBuildingBlockingHeightTiles(building.type);
+        if (!mayHit(building.tileX, building.tileY, BUILDING_FOOTPRINT_TILES, blockingHeightTiles)) {
+            continue;
+        }
         for (let dx = 0; dx < BUILDING_FOOTPRINT_TILES; dx += 1) {
             for (let dy = 0; dy < blockingHeightTiles; dy += 1) {
                 targets.push({
@@ -304,17 +309,9 @@ const collectCombatTargets = (
         }
     }
     for (const defense of state.defenses.values()) {
-        if (defense.cityId === friendlyCityId) {
-            continue;
+        if (defense.cityId !== bullet.city && mayHit(defense.tileX, defense.tileY)) {
+            targets.push(defense);
         }
-        targets.push({
-            id: defense.id,
-            cityId: defense.cityId,
-            tileX: defense.tileX,
-            tileY: defense.tileY,
-            health: defense.health,
-            maxHealth: defense.maxHealth
-        });
     }
     return targets;
 };
@@ -448,7 +445,7 @@ export const tickBullets = (state: RuntimeState, config: RuntimeConfig, emitter:
 
     for (const [bulletId, bullet] of state.bullets.entries()) {
         const combatPlayers = collectCombatPlayers(state, config.tileSize || TILE_SIZE);
-        const combatTargets = collectCombatTargets(state, bullet.city);
+        const combatTargets = collectCombatTargets(state, bullet, config.bulletTickMs);
         const combatHazards = collectCombatHazards(state, config.tileSize || TILE_SIZE, bullet.city);
         const result = stepBulletWithSweep(
             bullet,

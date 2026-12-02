@@ -40,6 +40,18 @@ const PLAYER_HIT_RADIUS = 24;
 const BULLET_SIZE = 4;
 const TERRAIN_SAMPLE_STEP_PX = 8;
 
+export const createBulletStructureFilter = (bullet: BulletState, dtMs: number) => {
+    // Bound every sweep substep in tile units. The extra width covers the
+    // collision box and rounding from repeated advances.
+    const reach = Math.abs(bullet.speed * (dtMs / 1000)) + BULLET_SIZE + 1;
+    const minX = (bullet.x - reach) / TILE_SIZE;
+    const minY = (bullet.y - reach) / TILE_SIZE;
+    const maxX = (bullet.x + reach) / TILE_SIZE;
+    const maxY = (bullet.y + reach) / TILE_SIZE;
+    return (tileX: number, tileY: number, width = 1, height = 1): boolean =>
+        tileX <= maxX && tileX + width >= minX && tileY <= maxY && tileY + height >= minY;
+};
+
 const sq = (value: number): number => value * value;
 const distanceSquared = (ax: number, ay: number, bx: number, by: number): number => {
     return sq(ax - bx) + sq(ay - by);
@@ -159,6 +171,21 @@ const resolveHazardHit = (
     return undefined;
 };
 
+const isTerrainAtBulletSample = (
+    x: number,
+    y: number,
+    isBlockedTile: (tileX: number, tileY: number) => boolean
+): boolean => {
+    const left = Math.floor(x / TILE_SIZE);
+    const top = Math.floor(y / TILE_SIZE);
+    const right = Math.floor((x + (BULLET_SIZE - 1)) / TILE_SIZE);
+    const bottom = Math.floor((y + (BULLET_SIZE - 1)) / TILE_SIZE);
+    return isBlockedTile(left, top)
+        || (right !== left && isBlockedTile(right, top))
+        || (bottom !== top && isBlockedTile(left, bottom))
+        || (right !== left && bottom !== top && isBlockedTile(right, bottom));
+};
+
 const resolveTerrainHit = (
     previousBullet: BulletState,
     nextBullet: BulletState,
@@ -178,22 +205,8 @@ const resolveTerrainHit = (
         const t = step / steps;
         const sampleX = previousBullet.x + (dx * t);
         const sampleY = previousBullet.y + (dy * t);
-        const corners = [
-            { x: sampleX, y: sampleY },
-            { x: sampleX + (BULLET_SIZE - 1), y: sampleY },
-            { x: sampleX, y: sampleY + (BULLET_SIZE - 1) },
-            { x: sampleX + (BULLET_SIZE - 1), y: sampleY + (BULLET_SIZE - 1) }
-        ];
-
-        for (const corner of corners) {
-            const tileX = Math.floor(corner.x / TILE_SIZE);
-            const tileY = Math.floor(corner.y / TILE_SIZE);
-            if (isBlockedTile(tileX, tileY)) {
-                return {
-                    kind: "hit_terrain",
-                    bulletId
-                };
-            }
+        if (isTerrainAtBulletSample(sampleX, sampleY, isBlockedTile)) {
+            return { kind: "hit_terrain", bulletId };
         }
     }
 

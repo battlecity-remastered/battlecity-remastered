@@ -1,4 +1,4 @@
-import { MAX_PENDING_TANK_INPUT_MS, stepTankInput, type TankMovementInput } from "@battlecity/sim-core";
+import { MAX_PENDING_TANK_INPUT_MS, stepTankInput, type CollisionWorld, type TankMovementInput } from "@battlecity/sim-core";
 import type { KnownEventPayloadByType } from "@battlecity/protocol";
 import type { ClientState } from "./state-types.js";
 import { createPlayerCollisionWorld } from "../gameplay/player-movement.js";
@@ -10,8 +10,7 @@ export const resetMovementPrediction = (state: ClientState): void => {
     state.movement = createMovementState();
 };
 
-const applyFrame = (state: ClientState, frame: TankMovementInput): void => {
-    const world = createPlayerCollisionWorld(state);
+const applyFrame = (state: ClientState, frame: TankMovementInput, world: CollisionWorld): void => {
     Object.assign(state.local, stepTankInput(state.local, frame, LEGACY_PLAYER_SPEED_PX_PER_SECOND, world, (state.local.frozenUntil ?? 0) > Date.now()));
 };
 
@@ -21,7 +20,7 @@ export const advancePredictedMovement = (state: ClientState, elapsed: number): v
     const frame = { seq: state.movement.nextSeq++, dtMs,
         turn: Number(state.controls.turnRight) - Number(state.controls.turnLeft),
         throttle: Number(state.controls.moveForward) - Number(state.controls.moveBackward) };
-    applyFrame(state, frame);
+    applyFrame(state, frame, createPlayerCollisionWorld(state));
     state.movement.pending.push(frame);
     state.movement.pendingMs += dtMs;
 };
@@ -49,7 +48,12 @@ export const reconcilePredictedMovement = (state: ClientState, player: SnapshotP
     state.movement.pending = state.movement.pending.filter(frame => frame.seq > ack.seq);
     state.movement.pendingMs = state.movement.pending.reduce((sum, frame) => sum + frame.dtMs, 0);
     Object.assign(state.local, { x: player.offset.x, y: player.offset.y, direction: ack.direction });
-    for (const frame of state.movement.pending) applyFrame(state, frame);
+    let structures: CollisionWorld["blocks"] | undefined;
+    for (const frame of state.movement.pending) {
+        const world = createPlayerCollisionWorld(state, structures);
+        applyFrame(state, frame, world);
+        structures = world.blocks;
+    }
     const dx = previousX - state.local.x, dy = previousY - state.local.y;
     state.movement.correctionPx = Math.hypot(dx, dy);
     state.movement.maxCorrectionPx = Math.max(state.movement.maxCorrectionPx, state.movement.correctionPx);

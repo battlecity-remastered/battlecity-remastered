@@ -3183,6 +3183,7 @@ test("fake city activates under low population and spawns defender bots", () => 
     }));
     const visitingHuman = runtime.getReadonlyState().players.get("p1") ?? runtime.getReadonlyState().players.get("seed");
     if (visitingHuman) { visitingHuman.x = 4600; visitingHuman.y = 7600; }
+    const beforeTicks = broadcast.length;
     runtime.tickBullets();
     runtime.tickBullets();
 
@@ -3192,7 +3193,10 @@ test("fake city activates under low population and spawns defender bots", () => 
     // Classic parity: city 17 (Annaba) uses curated .city layouts (36 buildings) rather than generic template fallback.
     assert.ok(fakeCityBuildings.length >= 35);
     assert.ok(Array.from(state.players.values()).some((player) => player.isBot && player.botType === "defender"));
-    assert.ok(broadcast.some((event) => event.type === "players.snapshot"));
+    const snapshots = broadcast.slice(beforeTicks).filter(event => event.type === "players.snapshot");
+    assert.equal(snapshots.length, 2, "each bot tick publishes one completed player snapshot");
+    const snapshot = snapshots.at(-1)?.payload as KnownEventPayloadByType["players.snapshot"];
+    assert.ok(snapshot.players.some(player => player.botRole === "mayor"));
 });
 
 test("fake city defender spawns rotate classic bot roles", () => {

@@ -1,14 +1,16 @@
 import {
     advancePointByTankHeading32,
+    movementTerrainWindow,
     type CollisionWorld
 } from "@battlecity/sim-core";
 import type { ClientState } from "../app/state.js";
-import { collectBlockingRects } from "./collision/collision-helpers.js";
+import { collectStructureBlockingRects } from "./collision/collision-helpers.js";
 import {
     movePlayerWithCollision,
     resolveStuckPlayerPosition
 } from "./collision/collision-player.js";
 import { logMovementDiag } from "../app/movement-diagnostics.js";
+import { TILE_SIZE } from "./world-viewport.js";
 
 const MAP_MAX = 24576;
 const PLAYER_RADIUS = 12;
@@ -37,13 +39,21 @@ const clampTopLeftToWorld = (x: number, y: number): { x: number; y: number } => 
     };
 };
 
-export const createPlayerCollisionWorld = (state: ClientState): CollisionWorld => {
-    return {
-        maxX: MAP_MAX,
-        maxY: MAP_MAX,
-        blocks: collectBlockingRects(state)
-    };
-};
+export const createPlayerCollisionWorld = (
+    state: ClientState,
+    structures: CollisionWorld["blocks"] = collectStructureBlockingRects(state)
+): CollisionWorld => ({
+    maxX: MAP_MAX,
+    maxY: MAP_MAX,
+    blocks: structures,
+    terrain: movementTerrainWindow(
+        state.world.blockingTiles,
+        TILE_SIZE,
+        state.world.mapSize,
+        state.local.x + PLAYER_SPRITE_HALF,
+        state.local.y + PLAYER_SPRITE_HALF
+    )
+});
 
 export const moveLocalPlayer = (state: ClientState, direction: number, throttle: number, dtMs: number, collisionWorld?: CollisionWorld): void => {
     const world = collisionWorld ?? createPlayerCollisionWorld(state);

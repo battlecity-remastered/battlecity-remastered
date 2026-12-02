@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { LoadedMap } from "../../world/map-loader.js";
 import { createTerrainChunks } from "./terrain-chunks.js";
-import { materialPatch1, materialPatch2, materialPatch3, materialPatch4, materialPatch5, materialPatch6 } from "./terrain-shaders.js";
+import { groundColor, materialPatch1, materialPatch2, materialPatch4, materialPatch5, materialPatch6 } from "./terrain-shaders.js";
 // One render world unit is one 48px legacy tile. Surface decoration follows
 // the original cells; collision continues to use the decoded map.
 const CENTER = 256;
@@ -15,9 +15,11 @@ const bankDisplacementGLSL = `
     transformed.y += (sin(position.x*2.8+terrainTime*0.8)+sin(position.z*3.1-terrainTime*0.6))*0.0025*basin;
 `;
 const noiseGLSL = materialPatch1;
-const makeSurface = (lava: boolean, time: {
+type TerrainSurface = "ground" | "underlay" | "lava";
+const makeSurface = (surface: TerrainSurface, time: {
     value: number;
 }, groundTexture: THREE.Texture, mask: THREE.DataTexture): THREE.MeshStandardMaterial => {
+    const lava = surface === "lava";
     const material = new THREE.MeshStandardMaterial({
         color: 0xffffff, roughness: lava ? 0.72 : 0.94, metalness: 0.02,
         emissive: lava ? 0xff4a00 : 0x000000, envMapIntensity: lava ? 0.1 : 0.24,
@@ -71,11 +73,11 @@ const makeSurface = (lava: boolean, time: {
                 diffuseColor.rgb = cliffTexel * (0.25+fbm(p*12.0)*0.16);
                 totalEmissiveRadiance = vec3(0.0);
             }
-        ` : materialPatch3);
+        ` : groundColor(surface === "underlay"));
         if (lava) shader.fragmentShader = shader.fragmentShader.replace("#include <roughnessmap_fragment>", materialPatch4);
         shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_maps>", materialPatch5);
     };
-    material.customProgramCacheKey = () => lava ? "dx-lava-cliff-v12" : "dx-earth-clean-rim-v10";
+    material.customProgramCacheKey = () => `dx-terrain-${surface}`;
     return material;
 };
 type TerrainVertices = { positions: number[]; indices: number[]; lookup: Map<string, number> };
@@ -104,6 +106,37 @@ const addQuad = (vertices: TerrainVertices, x: number, z: number, width: number,
     const c = addVertex(vertices, x + width, y, z), d = addVertex(vertices, x + width, y, z + depth);
     vertices.indices.push(a, b, c, c, b, d);
 };
+const addGroundRow = (dry: TerrainVertices, underlay: TerrainVertices, columnStart: number, columnEnd: number, z: number, isLava: (x: number, z: number) => boolean): void => {
+    let start = columnStart, molten = isLava(start, z);
+    for (let x = start + 1; x < columnEnd; x++) {
+        const next = isLava(x, z);
+        if (next === molten) continue;
+        addQuad(molten ? underlay : dry, start, z, x - start, 1, 0);
+        start = x; molten = next;
+    }
+    addQuad(molten ? underlay : dry, start, z, columnEnd - start, 1, 0);
+};
+
+const addTerrainMesh = (root: THREE.Group, vertices: TerrainVertices, material: THREE.Material, surface: TerrainSurface): void => {
+    if (!vertices.indices.length) return;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices.positions, 3));
+    geometry.setIndex(vertices.indices);
+    const terrainKind = surface === "lava" ? 2 : surface === "underlay" ? 1 : 0;
+    geometry.setAttribute("terrainKind", new THREE.Float32BufferAttribute(new Float32Array(vertices.positions.length / 3).fill(terrainKind), 1));
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    // Shader displacement lifts the lip above the stored floor.
+    if (surface === "lava" && geometry.boundingSphere) geometry.boundingSphere.radius += LAVA_DEPTH;
+    const mesh = new THREE.Mesh(geometry, material);
+    // Let opaque buildings populate depth before terrain shading.
+    mesh.renderOrder = 1;
+    mesh.userData.terrainSurface = surface;
+    mesh.receiveShadow = true;
+    mesh.updateMatrix(); mesh.matrixAutoUpdate = false;
+    root.add(mesh);
+};
+
 export const createTerrain = (data: LoadedMap, scene: THREE.Scene, groundTexture: THREE.Texture): {
     update: (seconds: number) => void;
     dispose: () => void;
@@ -119,8 +152,9 @@ export const createTerrain = (data: LoadedMap, scene: THREE.Scene, groundTexture
     const mask = new THREE.DataTexture(pixels, size, size, THREE.RedFormat);
     mask.minFilter = mask.magFilter = THREE.LinearFilter;
     mask.needsUpdate = true;
-    const earth = makeSurface(false, time, groundTexture, mask);
-    const lava = makeSurface(true, time, groundTexture, mask);
+    const earth = makeSurface("ground", time, groundTexture, mask);
+    const underlay = makeSurface("underlay", time, groundTexture, mask);
+    const lava = makeSurface("lava", time, groundTexture, mask);
     const rockMaterial = new THREE.MeshStandardMaterial({ color: 0xb28a68, map: groundTexture, roughness: 0.93, flatShading: true });
     const rockGeometry = new THREE.IcosahedronGeometry(1, 2);
     const rockVertices = rockGeometry.getAttribute("position");
@@ -130,28 +164,6 @@ export const createTerrain = (data: LoadedMap, scene: THREE.Scene, groundTexture
         rockVertices.setXYZ(i, x * erosion, y * erosion, z * erosion);
     }
     rockGeometry.computeVertexNormals();
-    const addTerrainMeshes = (root: THREE.Group, solidVertices: ReturnType<typeof createVertices>, moltenVertices: ReturnType<typeof createVertices>) => {
-        for (const [vertices, material, surface] of [[solidVertices, earth, "ground"], [moltenVertices, lava, "lava"]] as const) {
-            if (!vertices.indices.length)
-                continue;
-            const geometry = new THREE.BufferGeometry();
-            geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices.positions, 3));
-            geometry.setIndex(vertices.indices);
-            geometry.setAttribute("terrainKind", new THREE.Float32BufferAttribute(new Float32Array(vertices.positions.length / 3).fill(surface === "lava" ? 2 : 1), 1));
-            geometry.computeVertexNormals();
-            geometry.computeBoundingSphere();
-            // Shader displacement lifts the lip above the stored floor.
-            if (surface === "lava" && geometry.boundingSphere) geometry.boundingSphere.radius += LAVA_DEPTH;
-            const mesh = new THREE.Mesh(geometry, material);
-            // Opaque buildings populate depth first, rejecting terrain
-            // fragments beneath them before their detailed surface shading.
-            mesh.renderOrder = 1;
-            mesh.userData.terrainSurface = surface;
-            mesh.receiveShadow = true;
-            mesh.updateMatrix(); mesh.matrixAutoUpdate = false;
-            root.add(mesh);
-        }
-    };
     const isLava = (x: number, z: number): boolean => data.map[x]?.[z] === 1;
     for (let cx = 0; cx < size; cx += CHUNK)
         for (let cz = 0; cz < size; cz += CHUNK) {
@@ -160,12 +172,12 @@ export const createTerrain = (data: LoadedMap, scene: THREE.Scene, groundTexture
                 number,
                 number
             ]> = [];
-            const solidVertices = createVertices(), moltenChunks = new Map<string, TerrainVertices>();
+            const dry = createVertices(), bank = createVertices(), moltenChunks = new Map<string, TerrainVertices>();
+            const columnEnd = Math.min(size, cx + CHUNK);
             for (let z = cz; z < Math.min(size, cz + CHUNK); z++) {
-                // A masked ground underlay fills rounded-off lava corners. The
-                // opening is cut in the shader, using the same cell field as lava.
-                addQuad(solidVertices, cx, z, Math.min(size, cx + CHUNK) - cx, 1, 0);
-                for (let x = cx; x < Math.min(size, cx + CHUNK); x++) {
+                // Only the soil under lava needs the fragment mask for its rounded banks.
+                addGroundRow(dry, bank, cx, columnEnd, z, isLava);
+                for (let x = cx; x < columnEnd; x++) {
                     if (data.map[x]?.[z] === 2)
                         rockPositions.push([x, z]);
                     if (!isLava(x, z))
@@ -179,8 +191,9 @@ export const createTerrain = (data: LoadedMap, scene: THREE.Scene, groundTexture
                         addQuad(moltenVertices, x + rx / divisions, z + rz / divisions, 1 / divisions, 1 / divisions, -LAVA_DEPTH);
                 }
             }
-            addTerrainMeshes(root, solidVertices, createVertices());
-            for (const moltenVertices of moltenChunks.values()) addTerrainMeshes(root, createVertices(), moltenVertices);
+            addTerrainMesh(root, dry, earth, "ground");
+            addTerrainMesh(root, bank, underlay, "underlay");
+            for (const vertices of moltenChunks.values()) addTerrainMesh(root, vertices, lava, "lava");
             addDecorations(root, rockPositions, rockGeometry, rockMaterial, colliders);
         }
     chunks.prepare();

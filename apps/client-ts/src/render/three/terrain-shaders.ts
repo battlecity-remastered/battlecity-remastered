@@ -72,11 +72,15 @@ export const materialPatch2 = `
             #include <project_vertex>
         `;
 
-export const materialPatch3 = `
+const carveLavaOpening = `
+    float cellLava = texture2D(terrainMask,(floor(p+256.0)+0.5)/terrainMapSize).r;
+    if(cellLava>0.5 && lakeOpening(p)>0.54) discard;
+`;
+
+export const groundColor = (masked: boolean): string => `
             #include <color_fragment>
             vec2 p = terrainPosition.xz;
-            float cellLava = texture2D(terrainMask,(floor(p+256.0)+0.5)/terrainMapSize).r;
-            if(cellLava>0.5 && lakeOpening(p)>0.54) discard;
+            ${masked ? carveLavaOpening : ""}
             float broad = fbm(p * 0.4);
             float strata = fbm(p * 6.0);
             vec3 mineral = texture2D(map, p * 0.25).rgb;
@@ -102,7 +106,7 @@ export const materialPatch5 = `
                 }
             #endif
             #ifdef USE_MAP
-                relief += dot(texture2D(map, terrainPosition.xz * 0.25).rgb,vec3(0.299,0.587,0.114)) * 0.035;
+                relief += dot(mineral,vec3(0.299,0.587,0.114)) * 0.035;
             #endif
             vec3 surfX = dFdx(vViewPosition), surfY = dFdy(vViewPosition);
             vec3 r1 = cross(surfY, normal), r2 = cross(normal, surfX);
@@ -115,7 +119,6 @@ export const materialPatch6 = `
                     #include <clipping_planes_fragment>
                     if(depthTerrainKind>0.5 && depthTerrainKind<1.5) {
                         vec2 p = terrainPosition.xz;
-                        float cellLava = texture2D(terrainMask,(floor(p+256.0)+0.5)/terrainMapSize).r;
-                        if(cellLava>0.5 && lakeOpening(p)>0.54) discard;
+                        ${carveLavaOpening}
                     }
                 `;

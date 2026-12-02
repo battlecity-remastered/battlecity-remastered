@@ -6,6 +6,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { MultisampleScenePass } from "../src/render/three/multisample-scene-pass.js";
+import { specialiseOrthographicAO } from "../src/render/three/orthographic-ao.js";
 
 test("scene resolves directly into the 4x HDR composer buffer across frames and resize", context => {
     const renderer = {
@@ -40,4 +41,22 @@ test("scene resolves directly into the 4x HDR composer buffer across frames and 
         pass.renderToScreen = true; pass.render(renderer, composer.writeBuffer, composer.writeBuffer, 0, false);
         assert.equal(sources.length, 5, "native screen rendering remains supported");
     } finally { ao.dispose(); output.dispose(); composer.dispose(); }
+});
+
+test("AO projects depth samples with the diagonal matrix on the gameplay camera", () => {
+    const scene = new THREE.Scene();
+    const ortho = new GTAOPass(scene, new THREE.OrthographicCamera());
+    const perspective = new GTAOPass(scene, new THREE.PerspectiveCamera());
+    try {
+        const original = perspective.gtaoMaterial.fragmentShader;
+        specialiseOrthographicAO(ortho);
+        specialiseOrthographicAO(perspective);
+        assert.match(ortho.gtaoMaterial.fragmentShader, /sampleViewPos\.xy \* projectionScale/);
+        assert.doesNotMatch(ortho.gtaoMaterial.fragmentShader, /sampleClipPos\.xy \/ sampleClipPos\.w/);
+        assert.equal(perspective.gtaoMaterial.fragmentShader, original);
+        assert.equal(ortho.gtaoMaterial.defines.SAMPLES, perspective.gtaoMaterial.defines.SAMPLES);
+    } finally {
+        ortho.dispose();
+        perspective.dispose();
+    }
 });

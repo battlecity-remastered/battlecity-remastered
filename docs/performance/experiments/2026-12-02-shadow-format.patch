@@ -1,0 +1,104 @@
+diff --git a/apps/client-ts/src/render/three/battlefield-setup.ts b/apps/client-ts/src/render/three/battlefield-setup.ts
+--- a/apps/client-ts/src/render/three/battlefield-setup.ts
++++ b/apps/client-ts/src/render/three/battlefield-setup.ts
+@@ -3,6 +3,7 @@
+ import { FACTORY_PRODUCTS } from "./industrial-demo.js";
+ import { createOutdoorEnvironment } from "./surface-finish.js";
+ import { enablePointLightCutoff } from "./point-light-cutoff.js";
++import { createPcfShadowTarget } from "./postprocess-targets.js";
+ 
+ export const createBattlefieldRenderer = () => {
+     enablePointLightCutoff();
+@@ -36,7 +37,9 @@
+     scene.add(new THREE.HemisphereLight(0xa7bed5, 0x493323, 0.42));
+     const sun = new THREE.DirectionalLight(0xffd6ae, 2.7);
+     sun.castShadow = true;
+-    sun.shadow.mapSize.set(2048, 2048);
++    const shadowSize = Math.min(2048, renderer.capabilities.maxTextureSize);
++    sun.shadow.mapSize.set(shadowSize, shadowSize);
++    sun.shadow.map = createPcfShadowTarget(shadowSize, renderer.capabilities.reversedDepthBuffer);
+     sun.shadow.camera.left = -13;
+     sun.shadow.camera.right = 13;
+     sun.shadow.camera.top = 13;
+diff --git a/apps/client-ts/src/render/three/postprocess-targets.ts b/apps/client-ts/src/render/three/postprocess-targets.ts
+--- a/apps/client-ts/src/render/three/postprocess-targets.ts
++++ b/apps/client-ts/src/render/three/postprocess-targets.ts
+@@ -1,5 +1,15 @@
++import * as THREE from "three";
+ import type { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+ import type { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
++
++// PCF samples the native depth attachment. Keep a single-channel colour
++// attachment for Three's render target and retain the native depth setup.
++export const createPcfShadowTarget = (size: number, reversedDepth: boolean): THREE.WebGLRenderTarget => {
++    const depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedIntType);
++    depthTexture.compareFunction = reversedDepth ? THREE.GreaterEqualCompare : THREE.LessEqualCompare;
++    depthTexture.minFilter = depthTexture.magFilter = THREE.LinearFilter;
++    return new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture });
++};
+ 
+ /** Configure before the first render: fullscreen filters only need colour storage. */
+ export const configurePostprocessTargets = (ao: GTAOPass, bloom: UnrealBloomPass): void => {
+diff --git a/apps/client-ts/src/render/three/ThreeBattlefield.ts b/apps/client-ts/src/render/three/ThreeBattlefield.ts
+--- a/apps/client-ts/src/render/three/ThreeBattlefield.ts
++++ b/apps/client-ts/src/render/three/ThreeBattlefield.ts
+@@ -265,6 +265,7 @@
+             groundTexture.dispose();
+             nameplates.forEach(texture => texture.dispose());
+             terrain.dispose();
++            sun.shadow.dispose();
+             composer.passes.forEach(pass => pass.dispose());
+             composer.dispose();
+             scene.traverse(child => {
+diff --git a/apps/client-ts/src/performance/main.ts b/apps/client-ts/src/performance/main.ts
+--- a/apps/client-ts/src/performance/main.ts
++++ b/apps/client-ts/src/performance/main.ts
+@@ -83,8 +83,11 @@
+ scene.updateMatrixWorld = (...args) => { const start = realNow(); matrixUpdate(...args); captureStage("worldMatrices", realNow() - start); };
+ const shadowRender = renderer.shadowMap.render.bind(renderer.shadowMap);
+ renderer.shadowMap.render = (...args) => {
++    const query = measured && timer && renderer.shadowMap.needsUpdate && parameters.get("gpuPass") === "shadow" ? gl.createQuery() : null;
++    if (query) gl.beginQuery(timer!.TIME_ELAPSED_EXT, query);
+     const start = realNow(), calls = renderer.info.render.calls, triangles = renderer.info.render.triangles;
+     shadowRender(...args);
++    if (query) { gl.endQuery(timer!.TIME_ELAPSED_EXT); pendingQueries.push({ query, frame: currentFrame }); }
+     const stats = framePassStats.shadow ??= { calls: 0, triangles: 0, cpuMs: 0 };
+     stats.calls += renderer.info.render.calls - calls; stats.triangles += renderer.info.render.triangles - triangles; stats.cpuMs += realNow() - start;
+ };
+@@ -111,8 +114,10 @@
+     }
+     if (live) replayCombat(frame);
+ };
++let pickShadowTarget: ((frame: number) => void) | undefined;
+ const step = (frame: number): number => {
+     currentFrame = frame;
++    pickShadowTarget?.(frame);
+     simulationMs = (frame + 1) * 1000 / 60; updateInputs(frame);
+     const start = realNow(); movement.advanceFrame(simulationMs); captureStage("movement", realNow() - start);
+     framePassStats = {}; const renderStart = realNow(); battlefield.render(state); captureStage("battlefield", realNow() - renderStart);
+@@ -193,5 +198,25 @@
+ let previous = realNow();
+ const preparationStart = realNow();
+ if (parameters.get("prepare") !== "0") await battlefield.prepare(state);
++const shadow = scene.children.find(child => child instanceof THREE.DirectionalLight && child.castShadow) as THREE.DirectionalLight | undefined;
++if (shadow?.shadow.map) {
++    const target = shadow.shadow.map;
++    if (probe?.startsWith("shadow-alternate")) {
++        const rgba = target.clone(); rgba.texture.format = THREE.RGBAFormat;
++        renderer.initRenderTarget(rgba);
++        const flip = probe === "shadow-alternate-flip";
++        pickShadowTarget = frame => {
++            const phase = frame % 4;
++            shadow.shadow.map = ((phase === 0 || phase === 3) !== flip) ? target : rgba;
++        };
++    }
++    if (probe === "shadow-rgba") { target.texture.format = THREE.RGBAFormat; target.dispose(); }
++    const previousTarget = renderer.getRenderTarget();
++    renderer.setRenderTarget(target);
++    const bits = (name: number) => gl.getFramebufferAttachmentParameter(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, name);
++    battlefield.canvas.dataset.shadowColourBits = String(bits(gl.FRAMEBUFFER_ATTACHMENT_RED_SIZE) + bits(gl.FRAMEBUFFER_ATTACHMENT_GREEN_SIZE) + bits(gl.FRAMEBUFFER_ATTACHMENT_BLUE_SIZE) + bits(gl.FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE));
++    battlefield.canvas.dataset.shadowDepthBits = String(gl.getFramebufferAttachmentParameter(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE));
++    renderer.setRenderTarget(previousTarget);
++}
+ bench.preparationMs = realNow() - preparationStart;
+ (window as Window & { benchmark?: typeof bench }).benchmark = bench;

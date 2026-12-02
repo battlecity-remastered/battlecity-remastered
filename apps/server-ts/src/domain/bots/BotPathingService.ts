@@ -1,10 +1,13 @@
+import { BUILDING_FOOTPRINT_TILES } from "@battlecity/sim-core";
 import type { RuntimeConfig, RuntimeState } from "../../runtime/types.js";
 import { resolveBuildingBlockingHeightTiles } from "../../runtime/blocking-height.js";
 export { BinaryMinHeap } from "./bot-path-heap.js";
 import {
+    isWithinBounds,
     nearestPassableTile,
     resolvePathBounds,
     runAStar,
+    type PathBounds,
     type TilePoint
 } from "./bot-path-search.js";
 
@@ -32,7 +35,6 @@ export const createBotPathContext = (): BotPathContext => {
 
 const BOT_HALF = 24;
 const BOT_RADIUS = 18;
-const BUILDING_FOOTPRINT_TILES = 3;
 
 const tileKey = (x: number, y: number): string => `${x},${y}`;
 
@@ -58,24 +60,21 @@ const circleIntersectsRect = (
 };
 
 const isTileBodyPassable = (
-    blocked: Set<string>,
+    isBlocked: (tileX: number, tileY: number) => boolean,
     tileX: number,
     tileY: number,
     tileSize: number,
-    maxTile: number
+    maxTile: number,
+    clearanceTiles: number
 ): boolean => {
-    if (!inBounds(tileX, tileY, maxTile)) {
-        return false;
-    }
     const centerX = (tileX * tileSize) + (tileSize / 2);
     const centerY = (tileY * tileSize) + (tileSize / 2);
-    const clearanceTiles = Math.ceil(BOT_RADIUS / tileSize) + 1;
 
     for (let dx = -clearanceTiles; dx <= clearanceTiles; dx += 1) {
         for (let dy = -clearanceTiles; dy <= clearanceTiles; dy += 1) {
             const checkX = tileX + dx;
             const checkY = tileY + dy;
-            if (!inBounds(checkX, checkY, maxTile) || !blocked.has(tileKey(checkX, checkY))) {
+            if (!inBounds(checkX, checkY, maxTile) || !isBlocked(checkX, checkY)) {
                 continue;
             }
             if (circleIntersectsRect(centerX, centerY, BOT_RADIUS, checkX * tileSize, checkY * tileSize, tileSize)) {
@@ -87,30 +86,10 @@ const isTileBodyPassable = (
     return true;
 };
 
-const addTerrainBlockingTiles = (
-    state: RuntimeState,
-    blocked: Set<string>,
-    minTileX: number,
-    maxTileX: number,
-    minTileY: number,
-    maxTileY: number
-): void => {
-    for (let tileX = minTileX; tileX <= maxTileX; tileX += 1) {
-        for (let tileY = minTileY; tileY <= maxTileY; tileY += 1) {
-            if (state.blockingTiles.has(tileKey(tileX, tileY))) {
-                blocked.add(tileKey(tileX, tileY));
-            }
-        }
-    }
-};
-
 const addBuildingBlockingTiles = (
     state: RuntimeState,
     blocked: Set<string>,
-    minTileX: number,
-    maxTileX: number,
-    minTileY: number,
-    maxTileY: number
+    { minTileX, maxTileX, minTileY, maxTileY }: PathBounds
 ): void => {
     for (const building of state.buildings.values()) {
         const minX = Math.max(minTileX, building.tileX);
@@ -129,13 +108,10 @@ const addBuildingBlockingTiles = (
 const addDefenseBlockingTiles = (
     state: RuntimeState,
     blocked: Set<string>,
-    minTileX: number,
-    maxTileX: number,
-    minTileY: number,
-    maxTileY: number
+    bounds: PathBounds
 ): void => {
     for (const defense of state.defenses.values()) {
-        if (defense.tileX < minTileX || defense.tileX > maxTileX || defense.tileY < minTileY || defense.tileY > maxTileY) {
+        if (!isWithinBounds(defense.tileX, defense.tileY, bounds)) {
             continue;
         }
         blocked.add(tileKey(defense.tileX, defense.tileY));
@@ -146,15 +122,12 @@ const addHazardBlockingTiles = (
     state: RuntimeState,
     config: RuntimeConfig,
     blocked: Set<string>,
-    minTileX: number,
-    maxTileX: number,
-    minTileY: number,
-    maxTileY: number
+    bounds: PathBounds
 ): void => {
     for (const hazard of state.hazards.values()) {
         const tileX = toTile(hazard.x, config.tileSize);
         const tileY = toTile(hazard.y, config.tileSize);
-        if (tileX < minTileX || tileX > maxTileX || tileY < minTileY || tileY > maxTileY) {
+        if (!isWithinBounds(tileX, tileY, bounds)) {
             continue;
         }
         blocked.add(tileKey(tileX, tileY));
@@ -164,37 +137,31 @@ const addHazardBlockingTiles = (
 const buildBlockedSet = (
     state: RuntimeState,
     config: RuntimeConfig,
-    minTileX: number,
-    maxTileX: number,
-    minTileY: number,
-    maxTileY: number
+    bounds: PathBounds
 ): Set<string> => {
     const blocked = new Set<string>();
-    addTerrainBlockingTiles(state, blocked, minTileX, maxTileX, minTileY, maxTileY);
-    addBuildingBlockingTiles(state, blocked, minTileX, maxTileX, minTileY, maxTileY);
-    addDefenseBlockingTiles(state, blocked, minTileX, maxTileX, minTileY, maxTileY);
-    addHazardBlockingTiles(state, config, blocked, minTileX, maxTileX, minTileY, maxTileY);
+    addBuildingBlockingTiles(state, blocked, bounds);
+    addDefenseBlockingTiles(state, blocked, bounds);
+    addHazardBlockingTiles(state, config, blocked, bounds);
     return blocked;
 };
 
 const resolveBlockedSet = (
     state: RuntimeState,
     config: RuntimeConfig,
-    minTileX: number,
-    maxTileX: number,
-    minTileY: number,
-    maxTileY: number,
+    bounds: PathBounds,
     context?: BotPathContext
 ): Set<string> => {
     if (!context) {
-        return buildBlockedSet(state, config, minTileX, maxTileX, minTileY, maxTileY);
+        return buildBlockedSet(state, config, bounds);
     }
-    const key = `${minTileX}:${maxTileX}:${minTileY}:${maxTileY}`;
+    const { minTileX, maxTileX, minTileY, maxTileY } = bounds;
+    const key = `${config.tileSize}:${minTileX}:${maxTileX}:${minTileY}:${maxTileY}`;
     const cached = context.blockedSetCache.get(key);
     if (cached) {
         return cached;
     }
-    const blocked = buildBlockedSet(state, config, minTileX, maxTileX, minTileY, maxTileY);
+    const blocked = buildBlockedSet(state, config, bounds);
     context.blockedSetCache.set(key, blocked);
     context.stats.blockedSetBuilds += 1;
     return blocked;
@@ -202,10 +169,21 @@ const resolveBlockedSet = (
 
 const resolvePassableResolver = (
     blocked: Set<string>,
+    terrain: Set<string>,
+    bounds: PathBounds,
     tileSize: number,
-    maxTile: number
+    maxTile: number,
+    clearanceTiles: number
 ): ((tileX: number, tileY: number) => boolean) => {
-    return (tileX: number, tileY: number) => isTileBodyPassable(blocked, tileX, tileY, tileSize, maxTile);
+    const isBlocked = (tileX: number, tileY: number): boolean => {
+        const key = tileKey(tileX, tileY);
+        return blocked.has(key) || terrain.has(key);
+    };
+    if (clearanceTiles === 0) {
+        return (tileX, tileY) => isWithinBounds(tileX, tileY, bounds) && !isBlocked(tileX, tileY);
+    }
+    return (tileX, tileY) => isWithinBounds(tileX, tileY, bounds)
+        && isTileBodyPassable(isBlocked, tileX, tileY, tileSize, maxTile, clearanceTiles);
 };
 
 const toBotCenterTile = (x: number, y: number, tileSize: number): TilePoint => {
@@ -230,17 +208,13 @@ export const findBotPath = (
     const startTile = toBotCenterTile(startTopLeftX, startTopLeftY, config.tileSize);
     const goalTile = toBotCenterTile(goalTopLeftX, goalTopLeftY, config.tileSize);
     const bounds = resolvePathBounds(startTile, goalTile, maxTile, options.searchRadiusTiles);
-
-    const blocked = resolveBlockedSet(
-        state,
-        config,
-        bounds.minTileX,
-        bounds.maxTileX,
-        bounds.minTileY,
-        bounds.maxTileY,
-        options.context
-    );
-    const isPassable = resolvePassableResolver(blocked, config.tileSize, maxTile);
+    // A tank at a tile center first touches a neighbor half a tile away.
+    const clearanceTiles = Math.floor((BOT_RADIUS / config.tileSize) + 0.5);
+    const blockerBounds = clearanceTiles === 0
+        ? bounds
+        : resolvePathBounds(startTile, goalTile, maxTile, options.searchRadiusTiles + clearanceTiles);
+    const blocked = resolveBlockedSet(state, config, blockerBounds, options.context);
+    const isPassable = resolvePassableResolver(blocked, state.blockingTiles, bounds, config.tileSize, maxTile, clearanceTiles);
 
     const start = nearestPassableTile(startTile, 6, isPassable);
     const goal = nearestPassableTile(goalTile, 8, isPassable);

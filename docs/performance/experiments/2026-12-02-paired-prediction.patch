@@ -1,0 +1,26 @@
+--- a/apps/client-ts/src/performance/main.ts
++++ b/apps/client-ts/src/performance/main.ts
+@@ -59,6 +59,10 @@
+ if (probe === "opaque-front") renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.z - b.z || a.material.id - b.material.id || a.id - b.id);
+ const movement = createDemoMovement(state);
+ const delayed = live && parameters.get("prediction") === "delayed" ? createDelayedPredictionReplay(state) : undefined;
++const controlUrl = "http://127.0.0.1:8232/src/app/movement-prediction.ts";
++const compare = probe?.startsWith("paired-lag")
++    ? (await import(/* @vite-ignore */ controlUrl) as typeof import("../app/movement-prediction.js")).reconcilePredictedMovement
++    : undefined;
+ const stageSamples: Record<string, number[]> = {};
+ let measured = false;
+ const captureStage = (name: string, elapsed: number): void => { if (measured) (stageSamples[name] ??= []).push(elapsed); };
+@@ -121,7 +125,11 @@
+         const snapshot = delayed.advance(frame);
+         if (snapshot) {
+             const before = realNow();
+-            delayed.acknowledge(snapshot);
++            const block = Math.floor(frame / 12) % 4;
++            const control = (block === 1 || block === 2) !== Boolean(probe?.endsWith("-flip"));
++            if (compare && control) compare(state, snapshot);
++            else delayed.acknowledge(snapshot);
++            if (compare) captureStage(control ? "oldAck" : "newAck", realNow() - before);
+             captureStage("reconciliation", realNow() - before);
+         }
+     } else movement.advanceFrame(simulationMs);

@@ -1,4 +1,4 @@
-import { MAX_PENDING_TANK_INPUT_MS, stepTankInput, type TankMovementInput } from "@battlecity/sim-core";
+import { MAX_PENDING_TANK_INPUT_MS, stepTankInput, type CollisionWorld, type TankMovementInput } from "@battlecity/sim-core";
 import type { RuntimeConfig, RuntimePlayer, RuntimeState } from "./types.js";
 import { buildCollisionWorld } from "./collision-world.js";
 
@@ -19,11 +19,14 @@ export const applyPlayerInputFrames = (state: RuntimeState, player: RuntimePlaye
     let pose = { x: player.x, y: player.y, direction: player.direction };
     let lastSeq = player.lastMovementInputSeq ?? 0;
     const frozen = (player.frozenUntil ?? 0) > now;
+    let structures: CollisionWorld["blocks"] | undefined;
     for (const frame of frames) {
         if (frame.seq <= lastSeq) continue;
         const dtMs = Math.min(frame.dtMs, credit);
         player.movementClippedMs = (player.movementClippedMs ?? 0) + frame.dtMs - dtMs;
-        const world = buildCollisionWorld(state, config, pose.x + 24, pose.y + 24);
+        const centerX = pose.x + 24, centerY = pose.y + 24;
+        const world = buildCollisionWorld(state, config, centerX, centerY, structures);
+        structures = world.blocks;
         pose = stepTankInput(pose, { ...frame, dtMs }, config.playerSpeed, world, frozen);
         credit -= dtMs;
         lastSeq = frame.seq;

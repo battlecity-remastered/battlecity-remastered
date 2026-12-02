@@ -36,7 +36,7 @@ test("bot pathing context reuses blocked-grid build for repeated queries", () =>
         population: 0
     });
 
-    const context = createBotPathContext(state, config);
+    const context = createBotPathContext();
 
     const first = findBotPath(
         state,
@@ -69,7 +69,7 @@ test("bot pathing with context preserves endpoint parity with direct pathing", (
         tileSize: TILE,
         mapMax: TILE * 128
     };
-    const context = createBotPathContext(state, config);
+    const context = createBotPathContext();
 
     const direct = findBotPath(
         state,
@@ -94,6 +94,36 @@ test("bot pathing with context preserves endpoint parity with direct pathing", (
     assert.ok(cached && cached.length > 0);
     assert.deepEqual(cached.at(0), direct.at(0));
     assert.deepEqual(cached.at(-1), direct.at(-1));
+});
+
+test("bot pathing cannot snap a blocked endpoint outside its search bounds", () => {
+    const state = createRuntimeState({ blockingTiles: new Set(["6,6"]) });
+    const start = 6 * TILE;
+    const options = { searchRadiusTiles: 0, maxNodes: 100 };
+
+    assert.equal(findBotPath(state, DEFAULT_RUNTIME_CONFIG, start, start, start, start, options), null);
+    assert.deepEqual(findBotPath(state, DEFAULT_RUNTIME_CONFIG, start, start, start, start, {
+        ...options, searchRadiusTiles: 1
+    }), [{ x: 5 * TILE, y: 5 * TILE }]);
+});
+
+test("bot pathing accounts for adjacent defense clearance with small tiles", () => {
+    const state = createRuntimeState();
+    state.defenses.set("wall", {
+        id: "wall", cityId: 1, ownerId: "owner", type: 8, tileX: 5, tileY: 6,
+        orientation: 0, health: 40, maxHealth: 40
+    });
+    const options = { searchRadiusTiles: 0, maxNodes: 100 };
+    const pathAtTileSize = (tileSize: number) => {
+        // Pathfinding maps positions from the tank center, 24px from its top-left.
+        const start = 6.5 * tileSize - 24;
+        const config = { ...DEFAULT_RUNTIME_CONFIG, tileSize };
+        return findBotPath(state, config, start, start, start, start, options);
+    };
+
+    assert.equal(pathAtTileSize(32), null);
+    assert.equal(pathAtTileSize(36), null, "the tank touches the neighboring tile at radius 18");
+    assert.deepEqual(pathAtTileSize(TILE), [{ x: 6 * TILE, y: 6 * TILE }]);
 });
 
 test("binary heap maintains min-order with updates", () => {

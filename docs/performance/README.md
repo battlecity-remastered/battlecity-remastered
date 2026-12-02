@@ -4,6 +4,14 @@ Read [REPORT.md](REPORT.md) for conclusions and [EXPERIMENTS.md](EXPERIMENTS.md)
 
 The subsequent cycle is recorded separately in [FOLLOWUP-2026-10-04.md](FOLLOWUP-2026-10-04.md). Use fresh labels for its visual suite (`node scripts/performance/run-followup-validation.mjs my-new-label`) and larger city-arrival diagnostic (`PERF_TRANSITION=city node scripts/performance/run.mjs my-new-label live 360`). Loading preparation now has a separate real-wall-clock `preparationMs` field; the older `cityPrepareMs` diagnostic uses the replay's frozen simulation clock and is not a valid loading timer.
 
+The December follow-up measures bot routing and projectile sweeps on the server using the shipped terrain and AI city layouts. [Server combat benchmark and checks](SERVER-COMBAT-2026-12-02.md)
+
+The renderer follow-up measures the dry-ground and orthographic AO changes on the same Intel GPU and records the removal of duplicate bot-tick snapshots. [Renderer benchmark and visual checks](RENDERER-2026-12-02.md)
+
+The next round measures movement input bursts and records the static depth batch and shadow attachment experiments. [Movement and shadow results](MOVEMENT-AND-SHADOWS-2026-12-02.md)
+
+The delayed-input replay measures how much frame time the client spends replaying unacknowledged movement. The same investigation times the ground material directly on the GPU. [Movement reconciliation and ground shading](PREDICTION-AND-GROUND-2026-12-02.md)
+
 ## Workload
 
 `apps/client-ts/performance.html` is a separate development entry. It calls the production Three.js battlefield, movement/collision, turret simulation, live-world interpolation and cannon effects. It does not replace the renderer with a synthetic scene.
@@ -49,6 +57,8 @@ node scripts/performance/profile.mjs docs/performance/evidence/my-change-demo
 ```
 
 Defaults: `PERF_URL=http://127.0.0.1:8221`, `PERF_CDP=http://127.0.0.1:9223`, `PERF_PREPARE=1`. Set these environment variables to change the server/browser/loading path. Arguments are label, mode, frames, optional capture, optional diagnostic, optional GPU pass name. Capture names are `close`, `normal`, `wide`, `lava`. Do not reuse labels when preserving history.
+
+Run `PERF_PREDICTION=delayed node scripts/performance/run.mjs my-delay-test live 360` to include 60 Hz client prediction and 20 Hz acknowledgements that arrive one simulation second late. The `reconciliation` stage times each acknowledgement.
 
 Diagnostics alter only the benchmark page, not production settings:
 

@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { makeEnvelope } from "@battlecity/protocol";
 import { GameRuntime } from "../src/runtime/GameRuntime.js";
-import { createRuntimeState } from "../src/runtime/types.js";
+import { createRuntimeState, DEFAULT_RUNTIME_CONFIG } from "../src/runtime/types.js";
+import { buildCollisionWorld } from "../src/runtime/collision-world.js";
 import { buildPlayersSnapshot } from "../src/runtime/snapshot.js";
-import { stepTankInput } from "@battlecity/sim-core";
+import { collidesAt, stepTankInput } from "@battlecity/sim-core";
 import capturedBurst from "./fixtures/movement-burst.json" with { type: "json" };
 
 const harness = (now: number, blockingTiles = new Set<string>()) => {
@@ -83,4 +84,52 @@ test("long input frames cannot tunnel through a tile; freeze also stops turning"
     assert.equal(player.direction, 8);
     assert.equal(player.lastMovementInputSeq, 2);
     assert.deepEqual(rejected, []);
+});
+
+test("a burst queries only the tiles it approaches and the next packet sees newly blocked terrain", context => {
+    context.mock.method(Date, "now", () => 10_000);
+    const blockingTiles = new Set<string>();
+    const terrainLookup = context.mock.method(blockingTiles, "has");
+    const { update, player, rejected } = harness(10_000, blockingTiles);
+    update(Array.from({ length: 4 }, (_, index) => ({ seq: index + 1, dtMs: 4, turn: 0, throttle: 1 })));
+    assert.ok(player.x > 480 && player.x + 24 < 11 * 48);
+    assert.ok(terrainLookup.mock.callCount() <= 16, "four short frames only query their tank footprints");
+
+    blockingTiles.add("11,10");
+    update([{ seq: 5, dtMs: 100, turn: 0, throttle: 1 }]);
+    assert.ok(player.x + 24 + 12 <= 11 * 48);
+    assert.equal(player.lastMovementInputSeq, 5);
+    assert.deepEqual(rejected, []);
+});
+
+test("a delayed movement burst refreshes terrain as it passes its starting region", context => {
+    let now = 10_000;
+    context.mock.method(Date, "now", () => now);
+    const { update, player, rejected } = harness(now, new Set(["28,10"]));
+    now += 2_000;
+    update(Array.from({ length: 20 }, (_, index) => ({ seq: index + 1, dtMs: 100, turn: 0, throttle: 1 })));
+
+    assert.ok(player.x + 24 + 12 <= 28 * 48);
+    assert.ok(player.x + 24 + 12 > 28 * 48 - 8, "the tank reaches the new wall");
+    assert.equal(player.lastMovementInputSeq, 20);
+    assert.equal(player.movementClippedMs, 0);
+    assert.deepEqual(rejected, []);
+});
+
+test("each collision world includes the current search window after diagonal moves, reversals and teleports", () => {
+    const state = createRuntimeState();
+    const config = { ...DEFAULT_RUNTIME_CONFIG, mapMax: 80 * 48 };
+    const positions = [[22, 22], [23, 23], [22, 22], [21, 23], [21, 65], [76, 78], [0, 0], [0, 1]] as const;
+    for (let x = 0; x < 80; x++) {
+        for (let y = 0; y < 80; y++) state.blockingTiles.add(`${x},${y}`);
+    }
+    for (const [x, y] of positions) {
+        const world = buildCollisionWorld(state, config, x * 48, y * 48);
+        for (const offset of [-15, -14, 0, 14, 15]) {
+            const tileX = Math.max(0, Math.min(79, x + offset));
+            const tileY = Math.max(0, Math.min(79, y - offset));
+            const point = { x: tileX * 48 + 24, y: tileY * 48 + 24 };
+            assert.equal(collidesAt(world, point, 12), Math.abs(tileX - x) <= 14 && Math.abs(tileY - y) <= 14);
+        }
+    }
 });

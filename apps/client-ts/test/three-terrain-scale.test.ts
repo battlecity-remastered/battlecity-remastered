@@ -13,6 +13,7 @@ test("3D terrain preserves tile area and lava placement across chunk boundaries"
     const scene = new THREE.Scene();
     createTerrain({ map, blockingTiles: new Set(), buildBlockingTiles: new Set() }, scene, new THREE.Texture());
     let solidArea = 0;
+    let underlayArea = 0;
     let lavaArea = 0;
     let lavaVertices = 0;
     let lavaTriangles = 0;
@@ -45,10 +46,18 @@ test("3D terrain preserves tile area and lava placement across chunk boundaries"
             } else {
                 assert.equal(a.y, 0);
                 solidArea += area;
+                const isUnderlay = child.userData.terrainSurface === "underlay";
+                assert.equal(child.geometry.getAttribute("terrainKind").getX(indices.getX(i)), isUnderlay ? 1 : 0);
+                if (isUnderlay) {
+                    underlayArea += area;
+                    const center = a.add(b).add(c).divideScalar(3);
+                    assert.equal(map[Math.floor(center.x + 256)]?.[Math.floor(center.z + 256)], 1);
+                }
             }
         }
     }
     assert.equal(solidArea, 64 * 64, "masked ground must fill rounded lava corners without gaps");
+    assert.equal(underlayArea, 3, "the AO opening mask is needed only in lava tiles");
     assert.equal(lavaArea, 3);
     assert.equal(lavaTriangles, 3 * 8 * 8 * 2, "all shoreline triangles must be retained");
     assert.equal(lavaVertices, 3 * 9 * 9, "shoreline quads share their identical grid vertices");

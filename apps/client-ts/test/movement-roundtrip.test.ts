@@ -6,6 +6,7 @@ import { advancePredictedMovement, takeUnsentMovementFrames, resetMovementPredic
 import { GameRuntime } from "../../server-ts/src/runtime/GameRuntime.js";
 import { createRuntimeState } from "../../server-ts/src/runtime/types.js";
 import { buildPlayersSnapshot } from "../../server-ts/src/runtime/snapshot.js";
+import { createDelayedPredictionReplay } from "../src/performance/delayed-prediction.js";
 
 type Snapshot = KnownEventPayloadByType["players.snapshot"];
 type Packet = { at: number; frames: NonNullable<KnownEventPayloadByType["player.update"]["inputFrames"]> };
@@ -93,4 +94,40 @@ test("older acknowledgements cannot rewind the tank and a new assignment resets 
     assert.equal(state.movement.nextSeq, 1);
     assert.equal(state.movement.lastAck, 0);
     assert.equal(state.movement.lastSentSeq, 0);
+});
+
+test("reconciliation shares structure footprints within a replay and sees a demolition on the next snapshot", context => {
+    const client = createClientState();
+    Object.assign(client.local, { id: "pilot", x: 480, y: 480, direction: 8 });
+    client.controls.moveForward = true;
+    for (let i = 0; i < 12; i++) advancePredictedMovement(client, 1000 / 60);
+    const openX = client.local.x;
+    client.buildings.set("house", { id: "house", ownerId: "pilot", cityId: 0, type: 300, tileX: 11, tileY: 10, health: 100, maxHealth: 100, population: 0 });
+    const structures = context.mock.method(client.buildings, "values");
+    const snapshot: Snapshot = { serverTime: 1000, players: [{ id: "pilot", city: 0, direction: 8, offset: { x: 480, y: 480 }, movementAck: { seq: 0, direction: 8 } }] };
+    updateFromSnapshot(client, snapshot);
+    assert.ok(client.local.x < openX && client.local.x + 24 + 12 <= 11 * 48);
+    assert.equal(structures.mock.callCount(), 1);
+    client.buildings.clear();
+    updateFromSnapshot(client, { ...snapshot, serverTime: 1050 });
+    assert.equal(client.local.x, openX);
+    assert.equal(structures.mock.callCount(), 2);
+});
+
+test("the delayed live replay acknowledges sixty-frame-old poses at the server cadence", () => {
+    const state = createClientState();
+    Object.assign(state.local, { id: "pilot", direction: 8, x: 480, y: 480 });
+    const replay = createDelayedPredictionReplay(state);
+    let acknowledgements = 0;
+    for (let frame = 0; frame < 240; frame++) {
+        const snapshot = replay.advance(frame);
+        if (!snapshot) continue;
+        acknowledgements++;
+        const { x, y, direction } = state.local;
+        assert.equal(snapshot.movementAck?.seq, frame + 1 - 60);
+        replay.acknowledge(snapshot);
+        assert.deepEqual([state.local.x, state.local.y, state.local.direction], [x, y, direction]);
+    }
+    assert.equal(acknowledgements, 60);
+    assert.equal(state.movement.pending.length, 62);
 });
