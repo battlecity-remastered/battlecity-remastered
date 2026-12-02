@@ -146,21 +146,22 @@ export const headingToTarget = (
     fromY: number,
     toX: number,
     toY: number,
-    fallback: number
+    fallback: number,
+    snapHeading: (heading: number) => number = normalizeHeading
 ): number => {
     const dx = toX - fromX;
     const dy = toY - fromY;
     if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
-        return normalizeHeading(fallback);
+        return snapHeading(fallback);
     }
     const length = Math.sqrt((dx * dx) + (dy * dy));
     if (length < 1e-4) {
-        return normalizeHeading(fallback);
+        return snapHeading(fallback);
     }
     const normX = dx / length;
     const normY = dy / length;
     const theta = Math.atan2(-normX, -normY);
-    return normalizeHeading((-theta / Math.PI) * 16);
+    return snapHeading((-theta / Math.PI) * 16);
 };
 
 export const moveBotByHeading = (

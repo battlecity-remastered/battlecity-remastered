@@ -1,4 +1,3 @@
-import { classicBulletRange } from "@battlecity/sim-core";
 import { normalizeHeading32 } from "@battlecity/sim-core";
 import type { RuntimeEmitter } from "../../runtime/emitter.js";
 import type { RuntimeConfig, RuntimeDefense, RuntimeState } from "../../runtime/types.js";
@@ -8,8 +7,11 @@ const DEFENSE_HALF = 24;
 const IDLE_SPIN_STEP = 0;
 const TRACK_STEP = 16;
 const AIM_TOLERANCE = 1;
-const MUZZLE_OFFSET_PX = 30;
+const MUZZLE_OFFSET_PX = 23;
 const TARGET_RANGE_PX = 400;
+// Pixi checked tank contact through 332.8px of its 340px rocket flight at 16ms/step.
+const SHOT_RANGE_PX = 333;
+const SHOT_INTERVAL_MS = 433;
 
 const DEFENSE_TYPE_TURRET = 9;
 const DEFENSE_TYPE_SLEEPER = 10;
@@ -22,10 +24,11 @@ const BULLET_TYPE_BY_DEFENSE: Readonly<Record<number, number>> = {
     [DEFENSE_TYPE_PLASMA]: 2
 };
 
-const COOLDOWN_MS_BY_DEFENSE: Readonly<Record<number, number>> = {
-    [DEFENSE_TYPE_TURRET]: 400,
-    [DEFENSE_TYPE_SLEEPER]: 400,
-    [DEFENSE_TYPE_PLASMA]: 400
+const snapTowerHeading = (heading: number): number => {
+    // At a half-step choose the even heading on either side of a reflection or quarter turn.
+    const midpoint = Math.floor(heading) + 0.5;
+    const nearest = Math.abs(heading - midpoint) < 1e-9 ? 2 * Math.round(heading / 2) : Math.round(heading);
+    return normalizeHeading32(nearest + 32);
 };
 
 const shortestSignedDelta = (from: number, to: number): number => {
@@ -129,7 +132,7 @@ const fireFromDefense = (
         y: muzzleY,
         direction: bulletDirection,
         speed: config.bulletSpeed,
-        remainingRange: classicBulletRange(1),
+        remainingRange: SHOT_RANGE_PX,
         damage: 8,
         type: bulletType
     });
@@ -142,8 +145,9 @@ const fireFromDefense = (
         type: bulletType,
         speed: config.bulletSpeed
     });
-    const cooldown = COOLDOWN_MS_BY_DEFENSE[defense.type] ?? 900;
-    defense.nextShotAt = nowMs + cooldown;
+    // Carry the fractional tick during sustained fire. Start a fresh interval after idle.
+    const due = defense.nextShotAt ?? nowMs;
+    defense.nextShotAt = (nowMs - due < config.bulletTickMs ? due : nowMs) + SHOT_INTERVAL_MS;
 };
 
 export const tickDefenseTurrets = (
@@ -171,7 +175,8 @@ export const tickDefenseTurrets = (
                 center.y,
                 target.x,
                 target.y,
-                currentOrientation
+                currentOrientation,
+                snapTowerHeading
             );
             nextOrientation = stepHeadingToward(currentOrientation, desiredOrientation, TRACK_STEP);
         } else {

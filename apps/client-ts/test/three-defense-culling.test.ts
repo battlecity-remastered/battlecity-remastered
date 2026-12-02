@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { makeKnownEnvelope, type KnownTypedEventEnvelope } from "@battlecity/protocol";
+import { applyServerEvent } from "../src/app/network-events.js";
 import { createClientState } from "../src/app/state.js";
 import { createDeployedDefense, DEPLOYED_DEFENSE_RADIUS } from "../src/render/three/deployed-defense.js";
 import { createLiveWorld } from "../src/render/three/live-world.js";
@@ -64,6 +66,30 @@ function pose(model: THREE.Object3D) {
     ];
 }
 
+test("a live tower faces the fired round on its first frame, even if the round already resolved", () => {
+    const state = createClientState(), { scene, world } = testWorld();
+    const deliver = (event: KnownTypedEventEnvelope): void => {
+        world.observe(event);
+        applyServerEvent(state, event);
+    };
+    const hull = { id: "tower", health: 100, maxHealth: 100 };
+    deliver(makeKnownEnvelope("defense.spawn", 1, { ...hull, cityId: 1, tileX: 256, tileY: 256, type: 9, orientation: 0 }));
+    world.update(state, 1 / 60);
+    for (const direction of [0, 16, 24, 8, 31]) {
+        const heading = (direction + 8) % 32;
+        deliver(makeKnownEnvelope("defense.update", 2, { ...hull, orientation: heading }));
+        deliver(makeKnownEnvelope("bullet.fired", 3, { id: "shell", ownerId: hull.id, city: 1, type: 0, speed: 800, direction, position: { x: 0, y: 0 } }));
+        deliver(makeKnownEnvelope("bullet.resolved", 4, { id: "shell", reason: "hit_terrain" }));
+        deliver(makeKnownEnvelope("defense.update", 5, { ...hull, orientation: (heading + 4) % 32 }));
+        world.update(state, 1 / 60);
+        const head = scene.getObjectByName("defense-head")!;
+        const yaw = head.rotation.y, expected = -heading * Math.PI / 16;
+        assert.ok(Math.abs(Math.atan2(Math.sin(yaw - expected), Math.cos(yaw - expected))) < 1e-8);
+        world.update(state, 1 / 60);
+        assert.notEqual(head.rotation.y, yaw, "tracking resumes on the following frame");
+    }
+});
+
 test("a culled tower maintains the exact firing pose for its first shadow, camera frame, and destruction", (t) => {
     const state = createClientState(),
         reference = testWorld(),
@@ -95,16 +121,13 @@ test("a culled tower maintains the exact firing pose for its first shadow, camer
     for (const orientation of [4, 11, 1, 31, 18, 9, 28, 3]) {
         defense.orientation = orientation;
         const id = String(orientation);
-        state.bullets.set(id, {
-            id,
-            ownerId: defense.id,
-            city: 0,
-            x: 0,
-            y: 0,
-            speed: 1,
-            type: 0,
-            direction: orientation
+        const shot = makeKnownEnvelope("bullet.fired", orientation, {
+            id, ownerId: defense.id, city: 0, position: { x: 0, y: 0 },
+            speed: 1, type: 0, direction: (orientation + 24) % 32
         });
+        reference.world.observe(shot);
+        culled.world.observe(shot);
+        applyServerEvent(state, shot);
         tick(0.08);
     }
     assert.equal(model.visible, false);

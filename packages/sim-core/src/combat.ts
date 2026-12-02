@@ -38,6 +38,8 @@ export type BulletStepResult =
 const TILE_SIZE = 48;
 const PLAYER_HIT_RADIUS = 24;
 const BULLET_SIZE = 4;
+// A centred 4px shell overlaps the Pixi tank's 32px hull within 18px on each axis.
+const TOWER_HIT_HALF_EXTENT = (32 + BULLET_SIZE) / 2;
 const TERRAIN_SAMPLE_STEP_PX = 8;
 
 export const createBulletStructureFilter = (bullet: BulletState, dtMs: number) => {
@@ -100,7 +102,10 @@ const resolvePlayerHit = (
         if (player.id === bullet.ownerId || player.city === bullet.city || player.health <= 0) {
             continue;
         }
-        if (distanceSquared(nextBullet.x, nextBullet.y, player.x, player.y) <= playerRadiusSq) {
+        const hit = bullet.isDefenseShot
+            ? Math.abs(nextBullet.x - player.x) < TOWER_HIT_HALF_EXTENT && Math.abs(nextBullet.y - player.y) < TOWER_HIT_HALF_EXTENT
+            : distanceSquared(nextBullet.x, nextBullet.y, player.x, player.y) <= playerRadiusSq;
+        if (hit) {
             const nextHealth = Math.max(0, player.health - (bullet.damage ?? classicBulletDamage(bullet.type)));
             return {
                 kind: "hit_player",

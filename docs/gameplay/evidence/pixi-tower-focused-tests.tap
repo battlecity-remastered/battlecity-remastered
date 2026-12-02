@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: a live tower faces the fired round on its first frame, even if the round already resolved
+ok 1 - a live tower faces the fired round on its first frame, even if the round already resolved
+  ---
+  duration_ms: 13.065018
+  type: 'test'
+  ...
+# Subtest: a culled tower maintains the exact firing pose for its first shadow, camera frame, and destruction
+ok 2 - a culled tower maintains the exact firing pose for its first shadow, camera frame, and destruction
+  ---
+  duration_ms: 6.367281
+  type: 'test'
+  ...
+# Subtest: a sleeper unfolds on a gameplay reveal and keeps that progress across camera culling
+ok 3 - a sleeper unfolds on a gameplay reveal and keeps that progress across camera culling
+  ---
+  duration_ms: 1.863986
+  type: 'test'
+  ...
+# Subtest: the culling sphere encloses the shipped wall, turret, sleeper and plasma models across all headings
+ok 4 - the culling sphere encloses the shipped wall, turret, sleeper and plasma models across all headings
+  ---
+  duration_ms: 123.415721
+  type: 'test'
+  ...
+# Subtest: sustained tower fire matches the Pixi cadence on the 100ms server clock and restarts after idle
+ok 5 - sustained tower fire matches the Pixi cadence on the 100ms server clock and restarts after idle
+  ---
+  duration_ms: 3.154969
+  type: 'test'
+  ...
+# Subtest: defense turret does not idle-spin without targets
+ok 6 - defense turret does not idle-spin without targets
+  ---
+  duration_ms: 0.369548
+  type: 'test'
+  ...
+# Subtest: all tower types share the Pixi range falloff on opposing and perpendicular approaches
+ok 7 - all tower types share the Pixi range falloff on opposing and perpendicular approaches
+  ---
+  duration_ms: 19.333789
+  type: 'test'
+  ...
+# Subtest: tower aim breaks exact half-heading ties symmetrically and takes the nearest heading on either side
+ok 8 - tower aim breaks exact half-heading ties symmetrically and takes the nearest heading on either side
+  ---
+  duration_ms: 1.56348
+  type: 'test'
+  ...
+# Subtest: defense turret snaps to target heading and can fire immediately
+ok 9 - defense turret snaps to target heading and can fire immediately
+  ---
+  duration_ms: 1.965104
+  type: 'test'
+  ...
+# Subtest: bullet hits enemy player and computes next health
+ok 10 - bullet hits enemy player and computes next health
+  ---
+  duration_ms: 1.037368
+  type: 'test'
+  ...
+# Subtest: tower shells overlap a centred Pixi-sized tank equally on every side
+ok 11 - tower shells overlap a centred Pixi-sized tank equally on every side
+  ---
+  duration_ms: 0.55853
+  type: 'test'
+  ...
+# Subtest: bullet ignores friendly players and continues
+ok 12 - bullet ignores friendly players and continues
+  ---
+  duration_ms: 0.192601
+  type: 'test'
+  ...
+# Subtest: bullet resolves out_of_bounds
+ok 13 - bullet resolves out_of_bounds
+  ---
+  duration_ms: 0.161457
+  type: 'test'
+  ...
+# Subtest: bullet can resolve against hazards
+ok 14 - bullet can resolve against hazards
+  ---
+  duration_ms: 0.270291
+  type: 'test'
+  ...
+# Subtest: bullet resolves against blocking terrain tiles
+ok 15 - bullet resolves against blocking terrain tiles
+  ---
+  duration_ms: 0.25148
+  type: 'test'
+  ...
+# Subtest: bullet terrain collision checks swept path to prevent tunneling
+ok 16 - bullet terrain collision checks swept path to prevent tunneling
+  ---
+  duration_ms: 0.21064
+  type: 'test'
+  ...
+# Subtest: terrain collision checks all four tiles under a bullet at a tile intersection
+ok 17 - terrain collision checks all four tiles under a bullet at a tile intersection
+  ---
+  duration_ms: 0.275688
+  type: 'test'
+  ...
+# Subtest: bullet collides with full building tile footprint at corners
+ok 18 - bullet collides with full building tile footprint at corners
+  ---
+  duration_ms: 0.248778
+  type: 'test'
+  ...
+# Subtest: friendly-city buildings still block bullets
+ok 19 - friendly-city buildings still block bullets
+  ---
+  duration_ms: 0.190584
+  type: 'test'
+  ...
+# Subtest: bullet collides with hazards at their tile corners
+ok 20 - bullet collides with hazards at their tile corners
+  ---
+  duration_ms: 0.188942
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2951.530728

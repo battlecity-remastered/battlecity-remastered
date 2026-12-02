@@ -44,9 +44,10 @@ export const createDeployedDefense = (type:number, turret:THREE.Object3D, item:T
     };
     const update = (dt: number, orientation?: number, fired = false): void => {
         elapsed += Math.max(0, dt);
-        // The servo is step-limited. Advance the same trajectory through every
-        // heading change offscreen so it agrees on the very first frame back.
-        if (head && orientation !== undefined) yaw = trackAngle(yaw ?? head.rotation.y, -orientation * Math.PI / 16, dt);
+        if (head && orientation !== undefined) {
+            const targetYaw = -orientation * Math.PI / 16;
+            yaw = fired ? targetYaw : trackAngle(yaw ?? head.rotation.y, targetYaw, dt);
+        }
         if (fired) recoil = .07;
         if (recoil) recoil *= Math.exp(-dt * 18);
         if (root.visible) applyPose();

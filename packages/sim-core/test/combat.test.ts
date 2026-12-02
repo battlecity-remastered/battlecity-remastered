@@ -36,6 +36,20 @@ test("bullet hits enemy player and computes next health", () => {
     }
 });
 
+test("tower shells overlap a centred Pixi-sized tank equally on every side", () => {
+    const tank = { id: "enemy", city: 2, x: 100, y: 100, health: 40, maxHealth: 40 };
+    const hit = (dx: number, dy: number, isDefenseShot: boolean) => stepBulletAndResolve(
+        mkBullet({ x: tank.x + dx, y: tank.y + dy, isDefenseShot }), 0, 2000, 2000, [tank], []
+    ).kind === "hit_player";
+    for (const sign of [-1, 1]) {
+        assert.equal(hit(sign * 17.9, sign * 17.9, true), true);
+        assert.equal(hit(sign * 18, 0, true), false);
+        assert.equal(hit(0, sign * 18, true), false);
+        assert.equal(hit(sign * 20, 0, false), true);
+        assert.equal(hit(sign * 17.9, sign * 17.9, false), false);
+    }
+});
+
 test("bullet ignores friendly players and continues", () => {
     const result = stepBulletAndResolve(
         mkBullet(),

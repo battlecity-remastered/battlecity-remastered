@@ -20,7 +20,7 @@ export const createLiveWorld = (scene: THREE.Scene, tankTemplate: THREE.Object3D
     const players = new Map<string, THREE.Object3D>(), buildings = new Map<string, THREE.Object3D>(), hazards = new Map<string, THREE.Object3D>(), defenses = new Map<string, THREE.Object3D>(), outputs = new Map<string, THREE.Object3D>();
     const deployments = new Map<string, ReturnType<typeof createDeployedDefense>>();
     const destroyedIds = new Set<string>();
-    const seenShots = new Set<string>();
+    const firingHeadings = new Map<string, number>();
     let hydrated = false;
     const fuses = new Map<string, ReturnType<typeof createBombFuse>>();
     const cloaks = new Map<string, ReturnType<typeof createTankCloak>>();
@@ -68,9 +68,6 @@ export const createLiveWorld = (scene: THREE.Scene, tankTemplate: THREE.Object3D
     };
     const updateDefenses = (state: ClientState, dt: number, view?: DefenseView): void => {
         removeMissing(defenses, state.defenses);
-        const firing = new Set<string>();
-        for (const [id, bullet] of state.bullets) if (!seenShots.has(id)) { seenShots.add(id); firing.add(bullet.ownerId); }
-        for (const id of seenShots) if (!state.bullets.has(id)) seenShots.delete(id);
         for (const [id, defense] of state.defenses) {
             let deployment = deployments.get(id);
             if (!deployment) {
@@ -83,13 +80,19 @@ export const createLiveWorld = (scene: THREE.Scene, tankTemplate: THREE.Object3D
             position.set(defense.tileX - 256 + .5, 0, defense.tileY - 256 + .5);
             const allowed = isDefenseVisibleToLocalPlayer(state, defense);
             deployment.setVisibility(allowed, inDefenseView(position, view));
-            if (allowed) deployment.update(dt, defense.orientation, firing.has(id));
+            const shotHeading = firingHeadings.get(id);
+            if (allowed) deployment.update(dt, shotHeading ?? defense.orientation, shotHeading !== undefined);
         }
+        firingHeadings.clear();
         hydrated = true;
     };
     return {
         playerModels: players as ReadonlyMap<string, THREE.Object3D>,
         observe(event: KnownTypedEventEnvelope): void {
+            if (event.type === "bullet.fired") {
+                // Projectile heading zero points east. Model heading zero points north.
+                firingHeadings.set(event.payload.ownerId, (event.payload.direction + 8) % 32);
+            }
             if (event.type === "building.demolished" || (event.type === "defense.remove" && (event.payload.reason === "destroyed" || event.payload.reason === "city_orbed"))) { destroyedIds.add(event.payload.id); if (destroyedIds.size > 256) destroyedIds.delete(destroyedIds.values().next().value!); }
         }, update(state: ClientState, dt: number, view?: DefenseView): void {
             updatePlayers(state, dt);

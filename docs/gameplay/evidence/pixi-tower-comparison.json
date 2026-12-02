@@ -1,0 +1,1103 @@
+{
+  "v0.0.78": {
+    "tankHitOffsets": 1225,
+    "towerHitOffsets": 1225,
+    "reflectedHitMismatches": 2532,
+    "quarterTurnHitMismatches": 2318,
+    "fineReflectedHitMismatches": 24508,
+    "fineQuarterTurnHitMismatches": 20740,
+    "towerHits": {
+      "120": {
+        "hits": 360,
+        "shots": 360
+      },
+      "180": {
+        "hits": 346,
+        "shots": 360
+      },
+      "220": {
+        "hits": 318,
+        "shots": 360
+      },
+      "240": {
+        "hits": 321,
+        "shots": 360
+      },
+      "260": {
+        "hits": 295,
+        "shots": 360
+      },
+      "280": {
+        "hits": 271,
+        "shots": 360
+      },
+      "300": {
+        "hits": 273,
+        "shots": 360
+      },
+      "320": {
+        "hits": 251,
+        "shots": 360
+      },
+      "340": {
+        "hits": 236,
+        "shots": 360
+      },
+      "350": {
+        "hits": 234,
+        "shots": 360
+      },
+      "360": {
+        "hits": 218,
+        "shots": 360
+      },
+      "365": {
+        "hits": 202,
+        "shots": 360
+      },
+      "370": {
+        "hits": 173,
+        "shots": 360
+      },
+      "375": {
+        "hits": 89,
+        "shots": 360
+      },
+      "380": {
+        "hits": 21,
+        "shots": 360
+      },
+      "385": {
+        "hits": 0,
+        "shots": 360
+      },
+      "390": {
+        "hits": 0,
+        "shots": 360
+      }
+    },
+    "fineBearingHits": {
+      "120": 2880,
+      "180": 2683,
+      "205": 2562,
+      "220": 2495,
+      "240": 2395,
+      "255": 2325,
+      "265": 2232,
+      "280": 2131,
+      "300": 2046,
+      "320": 1962,
+      "340": 1882,
+      "355": 1786,
+      "360": 1689,
+      "365": 1526,
+      "370": 1219,
+      "373": 722,
+      "375": 513,
+      "377": 207,
+      "380": 29,
+      "382": 0,
+      "385": 0,
+      "390": 0
+    },
+    "additionalDistances": {
+      "145": 360,
+      "205": 319,
+      "255": 283,
+      "295": 253,
+      "325": 239,
+      "355": 225,
+      "368": 177,
+      "373": 95,
+      "377": 0,
+      "382": 0
+    },
+    "movingTargetHitsAt240": {
+      "80": 239,
+      "220": 0,
+      "-220": 0,
+      "-80": 87
+    },
+    "cardinalShotsAt300": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 358.95
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 93.15
+      },
+      {
+        "fired": true,
+        "hit": false,
+        "damage": 0,
+        "type": 1,
+        "speed": 800,
+        "bearing": 188.4
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 272.13
+      }
+    ],
+    "towerTypesAt120": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 358.95
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 358.95
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 358.95
+      }
+    ],
+    "towerShotsInSixSeconds": 14,
+    "shotIntervalsMs": [
+      433,
+      434
+    ],
+    "playerMuzzleForwardByHeading": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+    ]
+  },
+  "v0.0.79": {
+    "tankHitOffsets": 1225,
+    "towerHitOffsets": 1225,
+    "reflectedHitMismatches": 2532,
+    "quarterTurnHitMismatches": 2318,
+    "fineReflectedHitMismatches": 24508,
+    "fineQuarterTurnHitMismatches": 20740,
+    "towerHits": {
+      "120": {
+        "hits": 360,
+        "shots": 360
+      },
+      "180": {
+        "hits": 346,
+        "shots": 360
+      },
+      "220": {
+        "hits": 318,
+        "shots": 360
+      },
+      "240": {
+        "hits": 321,
+        "shots": 360
+      },
+      "260": {
+        "hits": 295,
+        "shots": 360
+      },
+      "280": {
+        "hits": 271,
+        "shots": 360
+      },
+      "300": {
+        "hits": 273,
+        "shots": 360
+      },
+      "320": {
+        "hits": 251,
+        "shots": 360
+      },
+      "340": {
+        "hits": 236,
+        "shots": 360
+      },
+      "350": {
+        "hits": 234,
+        "shots": 360
+      },
+      "360": {
+        "hits": 218,
+        "shots": 360
+      },
+      "365": {
+        "hits": 202,
+        "shots": 360
+      },
+      "370": {
+        "hits": 173,
+        "shots": 360
+      },
+      "375": {
+        "hits": 89,
+        "shots": 360
+      },
+      "380": {
+        "hits": 21,
+        "shots": 360
+      },
+      "385": {
+        "hits": 0,
+        "shots": 360
+      },
+      "390": {
+        "hits": 0,
+        "shots": 360
+      }
+    },
+    "fineBearingHits": {
+      "120": 2880,
+      "180": 2683,
+      "205": 2562,
+      "220": 2495,
+      "240": 2395,
+      "255": 2325,
+      "265": 2232,
+      "280": 2131,
+      "300": 2046,
+      "320": 1962,
+      "340": 1882,
+      "355": 1786,
+      "360": 1689,
+      "365": 1526,
+      "370": 1219,
+      "373": 722,
+      "375": 513,
+      "377": 207,
+      "380": 29,
+      "382": 0,
+      "385": 0,
+      "390": 0
+    },
+    "additionalDistances": {
+      "145": 360,
+      "205": 319,
+      "255": 283,
+      "295": 253,
+      "325": 239,
+      "355": 225,
+      "368": 177,
+      "373": 95,
+      "377": 0,
+      "382": 0
+    },
+    "movingTargetHitsAt240": {
+      "80": 239,
+      "220": 0,
+      "-220": 0,
+      "-80": 87
+    },
+    "cardinalShotsAt300": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 358.95
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 93.15
+      },
+      {
+        "fired": true,
+        "hit": false,
+        "damage": 0,
+        "type": 1,
+        "speed": 800,
+        "bearing": 188.4
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 272.13
+      }
+    ],
+    "towerTypesAt120": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 358.95
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 358.95
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 358.95
+      }
+    ],
+    "towerShotsInSixSeconds": 14,
+    "shotIntervalsMs": [
+      433,
+      434
+    ],
+    "playerMuzzleForwardByHeading": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+    ]
+  },
+  "28aecaf72cf825821bb2b7b03b05ac3c8328041c": {
+    "tankHitOffsets": 1793,
+    "towerHitOffsets": 1793,
+    "reflectedHitMismatches": 0,
+    "quarterTurnHitMismatches": 0,
+    "fineReflectedHitMismatches": 0,
+    "fineQuarterTurnHitMismatches": 0,
+    "towerHits": {
+      "120": {
+        "hits": 360,
+        "shots": 360
+      },
+      "180": {
+        "hits": 360,
+        "shots": 360
+      },
+      "220": {
+        "hits": 360,
+        "shots": 360
+      },
+      "240": {
+        "hits": 360,
+        "shots": 360
+      },
+      "260": {
+        "hits": 328,
+        "shots": 360
+      },
+      "280": {
+        "hits": 312,
+        "shots": 360
+      },
+      "300": {
+        "hits": 296,
+        "shots": 360
+      },
+      "320": {
+        "hits": 280,
+        "shots": 360
+      },
+      "340": {
+        "hits": 264,
+        "shots": 360
+      },
+      "350": {
+        "hits": 248,
+        "shots": 360
+      },
+      "360": {
+        "hits": 248,
+        "shots": 360
+      },
+      "365": {
+        "hits": 232,
+        "shots": 360
+      },
+      "370": {
+        "hits": 232,
+        "shots": 360
+      },
+      "375": {
+        "hits": 232,
+        "shots": 360
+      },
+      "380": {
+        "hits": 232,
+        "shots": 360
+      },
+      "385": {
+        "hits": 232,
+        "shots": 360
+      },
+      "390": {
+        "hits": 232,
+        "shots": 360
+      }
+    },
+    "fineBearingHits": {
+      "120": 2880,
+      "180": 2880,
+      "205": 2880,
+      "220": 2880,
+      "240": 2880,
+      "255": 2784,
+      "265": 2656,
+      "280": 2528,
+      "300": 2336,
+      "320": 2208,
+      "340": 2080,
+      "355": 1952,
+      "360": 1952,
+      "365": 1888,
+      "370": 1888,
+      "373": 1888,
+      "375": 1888,
+      "377": 1888,
+      "380": 1824,
+      "382": 1824,
+      "385": 1824,
+      "390": 1824
+    },
+    "additionalDistances": {
+      "145": 360,
+      "205": 360,
+      "255": 344,
+      "295": 296,
+      "325": 264,
+      "355": 248,
+      "368": 232,
+      "373": 232,
+      "377": 232,
+      "382": 232
+    },
+    "movingTargetHitsAt240": {
+      "80": 180,
+      "220": 0,
+      "-220": 0,
+      "-80": 180
+    },
+    "cardinalShotsAt300": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 20,
+        "type": 0,
+        "speed": 900,
+        "bearing": 0
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 20,
+        "type": 0,
+        "speed": 900,
+        "bearing": 90
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 20,
+        "type": 0,
+        "speed": 900,
+        "bearing": 180
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 20,
+        "type": 0,
+        "speed": 900,
+        "bearing": 270
+      }
+    ],
+    "towerTypesAt120": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 20,
+        "type": 0,
+        "speed": 900,
+        "bearing": 0
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 20,
+        "type": 1,
+        "speed": 900,
+        "bearing": 0
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 35,
+        "type": 2,
+        "speed": 900,
+        "bearing": 0
+      }
+    ],
+    "towerShotsInSixSeconds": 15,
+    "shotIntervalsMs": [
+      400
+    ],
+    "playerMuzzleForwardByHeading": [
+      23.45,
+      21.9,
+      22.2,
+      18.85,
+      19.05,
+      17.4,
+      17.85,
+      15.8,
+      16.45,
+      14.75,
+      15.65,
+      15,
+      14.8,
+      13.8,
+      13.5,
+      13.75,
+      13.45,
+      13.75,
+      14.35,
+      15,
+      14.8,
+      17.05,
+      16.75,
+      17.9,
+      17.45,
+      21.9,
+      18.9,
+      24.25,
+      20.5,
+      24.65,
+      23.25,
+      23.95
+    ]
+  },
+  "31032b92bf4890c6f884f4ee38015de1ad42db3e": {
+    "tankHitOffsets": 1793,
+    "towerHitOffsets": 1793,
+    "reflectedHitMismatches": 0,
+    "quarterTurnHitMismatches": 0,
+    "fineReflectedHitMismatches": 0,
+    "fineQuarterTurnHitMismatches": 0,
+    "towerHits": {
+      "120": {
+        "hits": 360,
+        "shots": 360
+      },
+      "180": {
+        "hits": 360,
+        "shots": 360
+      },
+      "220": {
+        "hits": 360,
+        "shots": 360
+      },
+      "240": {
+        "hits": 360,
+        "shots": 360
+      },
+      "260": {
+        "hits": 344,
+        "shots": 360
+      },
+      "280": {
+        "hits": 312,
+        "shots": 360
+      },
+      "300": {
+        "hits": 296,
+        "shots": 360
+      },
+      "320": {
+        "hits": 280,
+        "shots": 360
+      },
+      "340": {
+        "hits": 264,
+        "shots": 360
+      },
+      "350": {
+        "hits": 248,
+        "shots": 360
+      },
+      "360": {
+        "hits": 248,
+        "shots": 360
+      },
+      "365": {
+        "hits": 248,
+        "shots": 360
+      },
+      "370": {
+        "hits": 232,
+        "shots": 360
+      },
+      "375": {
+        "hits": 232,
+        "shots": 360
+      },
+      "380": {
+        "hits": 216,
+        "shots": 360
+      },
+      "385": {
+        "hits": 184,
+        "shots": 360
+      },
+      "390": {
+        "hits": 136,
+        "shots": 360
+      }
+    },
+    "fineBearingHits": {
+      "120": 2880,
+      "180": 2880,
+      "205": 2880,
+      "220": 2880,
+      "240": 2880,
+      "255": 2784,
+      "265": 2656,
+      "280": 2528,
+      "300": 2336,
+      "320": 2208,
+      "340": 2080,
+      "355": 1952,
+      "360": 1952,
+      "365": 1952,
+      "370": 1888,
+      "373": 1888,
+      "375": 1824,
+      "377": 1824,
+      "380": 1696,
+      "382": 1632,
+      "385": 1440,
+      "390": 1056
+    },
+    "additionalDistances": {
+      "145": 360,
+      "205": 360,
+      "255": 344,
+      "295": 296,
+      "325": 264,
+      "355": 248,
+      "368": 232,
+      "373": 232,
+      "377": 232,
+      "382": 200
+    },
+    "movingTargetHitsAt240": {
+      "80": 176,
+      "220": 0,
+      "-220": 0,
+      "-80": 176
+    },
+    "cardinalShotsAt300": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 0
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 90
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 180
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 270
+      }
+    ],
+    "towerTypesAt120": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 0
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 0
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 2,
+        "speed": 800,
+        "bearing": 0
+      }
+    ],
+    "towerShotsInSixSeconds": 15,
+    "shotIntervalsMs": [
+      400
+    ],
+    "playerMuzzleForwardByHeading": [
+      23.45,
+      21.9,
+      22.2,
+      18.85,
+      19.05,
+      17.4,
+      17.85,
+      15.8,
+      16.45,
+      14.75,
+      15.65,
+      15,
+      14.8,
+      13.8,
+      13.5,
+      13.75,
+      13.45,
+      13.75,
+      14.35,
+      15,
+      14.8,
+      17.05,
+      16.75,
+      17.9,
+      17.45,
+      21.9,
+      18.9,
+      24.25,
+      20.5,
+      24.65,
+      23.25,
+      23.95
+    ],
+    "barrelErrorDegreesFor90And180": [
+      85.42,
+      175.42
+    ]
+  },
+  "workspace": {
+    "tankHitOffsets": 1793,
+    "towerHitOffsets": 1225,
+    "reflectedHitMismatches": 0,
+    "quarterTurnHitMismatches": 0,
+    "fineReflectedHitMismatches": 0,
+    "fineQuarterTurnHitMismatches": 0,
+    "towerHits": {
+      "120": {
+        "hits": 360,
+        "shots": 360
+      },
+      "180": {
+        "hits": 360,
+        "shots": 360
+      },
+      "220": {
+        "hits": 352,
+        "shots": 360
+      },
+      "240": {
+        "hits": 320,
+        "shots": 360
+      },
+      "260": {
+        "hits": 304,
+        "shots": 360
+      },
+      "280": {
+        "hits": 288,
+        "shots": 360
+      },
+      "300": {
+        "hits": 264,
+        "shots": 360
+      },
+      "320": {
+        "hits": 248,
+        "shots": 360
+      },
+      "340": {
+        "hits": 240,
+        "shots": 360
+      },
+      "350": {
+        "hits": 232,
+        "shots": 360
+      },
+      "360": {
+        "hits": 208,
+        "shots": 360
+      },
+      "365": {
+        "hits": 176,
+        "shots": 360
+      },
+      "370": {
+        "hits": 144,
+        "shots": 360
+      },
+      "375": {
+        "hits": 52,
+        "shots": 360
+      },
+      "380": {
+        "hits": 4,
+        "shots": 360
+      },
+      "385": {
+        "hits": 0,
+        "shots": 360
+      },
+      "390": {
+        "hits": 0,
+        "shots": 360
+      }
+    },
+    "fineBearingHits": {
+      "120": 2880,
+      "180": 2880,
+      "205": 2840,
+      "220": 2776,
+      "240": 2616,
+      "255": 2480,
+      "265": 2392,
+      "280": 2256,
+      "300": 2112,
+      "320": 1968,
+      "340": 1872,
+      "355": 1760,
+      "360": 1648,
+      "365": 1456,
+      "370": 1184,
+      "373": 832,
+      "375": 428,
+      "377": 228,
+      "380": 28,
+      "382": 0,
+      "385": 0,
+      "390": 0
+    },
+    "additionalDistances": {
+      "145": 360,
+      "205": 352,
+      "255": 312,
+      "295": 264,
+      "325": 240,
+      "355": 216,
+      "368": 176,
+      "373": 96,
+      "377": 24,
+      "382": 0
+    },
+    "movingTargetHitsAt240": {
+      "80": 164,
+      "220": 0,
+      "-220": 0,
+      "-80": 164
+    },
+    "cardinalShotsAt300": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 0
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 90
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 180
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 270
+      }
+    ],
+    "towerTypesAt120": [
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 0,
+        "speed": 800,
+        "bearing": 0
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 1,
+        "speed": 800,
+        "bearing": 0
+      },
+      {
+        "fired": true,
+        "hit": true,
+        "damage": 8,
+        "type": 2,
+        "speed": 800,
+        "bearing": 0
+      }
+    ],
+    "towerShotsInSixSeconds": 14,
+    "shotIntervalsMs": [
+      400,
+      500
+    ],
+    "playerMuzzleForwardByHeading": [
+      23.45,
+      21.9,
+      22.2,
+      18.85,
+      19.05,
+      17.4,
+      17.85,
+      15.8,
+      16.45,
+      14.75,
+      15.65,
+      15,
+      14.8,
+      13.8,
+      13.5,
+      13.75,
+      13.45,
+      13.75,
+      14.35,
+      15,
+      14.8,
+      17.05,
+      16.75,
+      17.9,
+      17.45,
+      21.9,
+      18.9,
+      24.25,
+      20.5,
+      24.65,
+      23.25,
+      23.95
+    ],
+    "barrelErrorDegreesFor90And180": [
+      0,
+      0
+    ]
+  }
+}

@@ -101,3 +101,7 @@ The user subsequently suggested aim precision might explain the defender complai
 3. **Real multiplayer incident coverage:** run a seeded full-runtime AI city spawn/defender combat journey with network snapshots and actual weapon cooldowns, on the player's hardware where possible. Resolve the unreplicated health-bar/invulnerability report and soak-test spawn/destruction/recreation over several waves. Synthetic arrival isolates rendering stalls; it does not measure every server city-generation/pathfinding cost.
 
 See [benchmark-summary.json](evidence/benchmark-summary.json) for the complete compact measurements and the `docs/performance/evidence/ai-arrival-*` directories for raw evidence. [Deployment details](DEPLOYMENT.md) record the shipped v1.1.7, CI verification, database preservation, rollback and public smoke evidence, including its remaining 709-ms update spike.
+
+## Tower balance follow-up
+
+The Pixi release replay measures tower hit rates, tank dodging, firing cadence, and the Three.js barrel direction. It also compares the player’s server-side shot origin across all 32 headings. [Comparison and findings](PIXI-TOWER-BALANCE.md)
