@@ -25,4 +25,7 @@ export const prepareRenderPasses = async (
     }
     renderer.shadowMap.needsUpdate = true;
     composer.render();
+    // compileAsync completes linking, but Three defers driver reflection until
+    // first use. Finish it here for programs outside the loading camera's view.
+    for (const program of renderer.info.programs ?? []) program.getUniforms();
 };

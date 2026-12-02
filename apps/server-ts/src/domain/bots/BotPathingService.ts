@@ -179,11 +179,20 @@ const resolvePassableResolver = (
         const key = tileKey(tileX, tileY);
         return blocked.has(key) || terrain.has(key);
     };
-    if (clearanceTiles === 0) {
-        return (tileX, tileY) => isWithinBounds(tileX, tileY, bounds) && !isBlocked(tileX, tileY);
-    }
-    return (tileX, tileY) => isWithinBounds(tileX, tileY, bounds)
-        && isTileBodyPassable(isBlocked, tileX, tileY, tileSize, maxTile, clearanceTiles);
+    const checkClearance = clearanceTiles === 0
+        ? (x: number, y: number) => !isBlocked(x, y)
+        : (x: number, y: number) => isTileBodyPassable(isBlocked, x, y, tileSize, maxTile, clearanceTiles);
+    // Adjacent nodes share most of their neighbors and diagonal corner checks.
+    const checked = new Map<number, boolean>();
+    return (tileX, tileY) => {
+        if (!isWithinBounds(tileX, tileY, bounds)) return false;
+        const index = tileX + tileY * (maxTile + 1);
+        const cached = checked.get(index);
+        if (cached !== undefined) return cached;
+        const passable = checkClearance(tileX, tileY);
+        checked.set(index, passable);
+        return passable;
+    };
 };
 
 const toBotCenterTile = (x: number, y: number, tileSize: number): TilePoint => {

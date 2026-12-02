@@ -1,4 +1,5 @@
 export {
+    bootstrapFakeCitiesForJoin,
     loadConfiguredFakeCityIds,
     markFakeCityCooldown,
     tickFakeCityLifecycle

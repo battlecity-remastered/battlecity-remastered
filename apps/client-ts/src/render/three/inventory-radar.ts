@@ -1,7 +1,7 @@
 import { isDefenseVisibleToLocalPlayer } from "../parity/defense-visibility.js";
 import type { ClientState } from "../../app/state.js";
 import { isInteractiveKeyboardTarget } from "../../input/interactive-target.js";
-import { projectRadarPoint, resolveRadarNavigation, type RadarMap } from "./radar-model.js";
+import { projectRadarPoint, RADAR_SCALE, resolveRadarNavigation, type RadarMap, type RadarPoint } from "./radar-model.js";
 import { createInventoryOrbTarget } from "./inventory-orb-target.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -9,6 +9,91 @@ const marker = (shape: string, attributes: Record<string, string>): SVGElement =
     const node = document.createElementNS(NS, shape);
     for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
     return node;
+};
+
+type Site = RadarPoint & { color: string; radius: number };
+type SiteMarker = Site & { local: SVGElement; full: SVGElement; outside?: boolean };
+
+const addSite = (site: Site, localSites: Element, fullSites: Element, mapRadius = site.radius): SiteMarker => {
+    const local = marker("circle", {
+        cx: String(site.x * RADAR_SCALE),
+        cy: String(site.y * RADAR_SCALE),
+        r: String(site.radius),
+        fill: site.color
+    });
+    const full = marker("circle", { cx: String(site.x), cy: String(site.y), r: String(mapRadius), fill: site.color });
+    localSites.append(local);
+    fullSites.append(full);
+    return { ...site, local, full };
+};
+
+const updateSite = (entry: SiteMarker, site: Site): void => {
+    if (entry.x !== site.x) {
+        entry.x = site.x;
+        entry.local.setAttribute("cx", String(site.x * RADAR_SCALE));
+        entry.full.setAttribute("cx", String(site.x));
+    }
+    if (entry.y !== site.y) {
+        entry.y = site.y;
+        entry.local.setAttribute("cy", String(site.y * RADAR_SCALE));
+        entry.full.setAttribute("cy", String(site.y));
+    }
+    if (entry.color !== site.color) {
+        entry.color = site.color;
+        entry.local.setAttribute("fill", site.color);
+        entry.full.setAttribute("fill", site.color);
+    }
+};
+
+const updateSiteVisibility = (entry: SiteMarker, center: RadarPoint): void => {
+    const { outside } = projectRadarPoint(entry, center);
+    if (entry.outside === outside) return;
+    entry.outside = outside;
+    entry.local.setAttribute("visibility", outside ? "hidden" : "visible");
+};
+
+const syncLiveSites = (
+    state: ClientState, center: RadarPoint, dynamic: Map<string, SiteMarker>, localSites: Element, fullSites: Element
+): void => {
+    const liveSites = [
+        ...Array.from(state.buildings.values(), building => ({
+            id: `building:${building.id}`,
+            x: building.tileX + 1.5,
+            y: building.tileY + 1,
+            color: building.cityId === state.local.city ? "#77cbb6" : "#e3a26d",
+            radius: 1.3
+        })),
+        ...[...state.defenses.values()].filter(defense => isDefenseVisibleToLocalPlayer(state, defense)).map(defense => ({
+            id: `defense:${defense.id}`,
+            x: defense.tileX + 0.5,
+            y: defense.tileY + 0.5,
+            color: defense.cityId === state.local.city ? "#6bc1d1" : "#ec885e",
+            radius: 0.9
+        })),
+        ...[...state.remotePlayers.values()].filter(player => (player.cloakedUntil ?? 0) <= Date.now() || player.city === state.local.city).map(player => ({
+            id: `player:${player.id}`,
+            x: (player.x + 24) / 48,
+            y: (player.y + 24) / 48,
+            color: player.city === state.local.city ? "#79f0da" : "#ff635c",
+            radius: 1.8
+        }))
+    ];
+    const ids = new Set(liveSites.map(site => site.id));
+    for (const [id, entry] of dynamic) {
+        if (ids.has(id)) continue;
+        entry.local.remove();
+        entry.full.remove();
+        dynamic.delete(id);
+    }
+    for (const site of liveSites) {
+        let entry = dynamic.get(site.id);
+        if (entry) updateSite(entry, site);
+        else {
+            entry = addSite(site, localSites, fullSites);
+            dynamic.set(site.id, entry);
+        }
+        updateSiteVisibility(entry, center);
+    }
 };
 
 export const createInventoryRadar = (inventory: HTMLElement, data: RadarMap) => {
@@ -42,8 +127,9 @@ export const createInventoryRadar = (inventory: HTMLElement, data: RadarMap) => 
     button.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">
         <defs><clipPath id="bc-radar-clip"><circle cx="50" cy="50" r="42"/></clipPath></defs>
         <circle cx="50" cy="50" r="46" fill="#07181b" stroke="#6b9792" stroke-width=".7"/>
-        <g clip-path="url(#bc-radar-clip)"><image class="bc-radar-terrain" href="${terrain}"/>
-        <g class="bc-radar-sites"></g></g>
+        <g clip-path="url(#bc-radar-clip)"><g class="bc-radar-world">
+        <image class="bc-radar-terrain" href="${terrain}" width="${size * RADAR_SCALE}" height="${size * RADAR_SCALE}"/>
+        <g class="bc-radar-sites"></g></g></g>
         <g fill="none" stroke="#88c2b2" stroke-width=".5" opacity=".35"><circle cx="50" cy="50" r="21"/><circle cx="50" cy="50" r="42"/><path d="M8 50h84M50 8v84"/></g>
         <path class="bc-radar-home" d="M0 -4L4 0L0 4L-4 0Z" fill="#e9c77a" stroke="#fff1c5" stroke-width=".8"/>
         <path class="bc-radar-player" d="M50 44L54 54L50 52L46 54Z" fill="#b8ffe2" stroke="#102e2a" stroke-width="1"/>
@@ -69,18 +155,14 @@ export const createInventoryRadar = (inventory: HTMLElement, data: RadarMap) => 
         <div class="bc-map-legend"><span>◆ HOME</span><span>▲ YOU</span><span class="bc-map-orb-key">◎ ORB</span><span>● CITIES</span><span class="bc-map-lava-key">■ LAVA</span></div>
         <footer><strong></strong><span>M / ESC TO CLOSE</span></footer>`;
     inventory.append(overlay);
+    const localWorld = button.querySelector(".bc-radar-world")!;
     const localSites = button.querySelector(".bc-radar-sites")!;
     const fullSites = overlay.querySelector(".bc-map-sites")!;
     const sites = [
         ...centers.map(point => ({ ...point, color: "#9bbfba", radius: 1.4 })),
         ...data.buildings.map(site => ({ x: site.tileX + 1.5, y: site.tileY + 1, color: site.kind === "research" ? "#b8a0dc" : "#c6a86e", radius: 1.2 })),
         ...data.defenses.map(site => ({ x: site.tileX + 0.5, y: site.tileY + 0.5, color: "#e79c70", radius: 0.8 }))
-    ].map(site => {
-        const local = marker("circle", { r: String(site.radius), fill: site.color });
-        localSites.append(local);
-        fullSites.append(marker("circle", { cx: String(site.x), cy: String(site.y), r: "2", fill: site.color }));
-        return { ...site, local };
-    });
+    ].map(site => addSite(site, localSites, fullSites, 2));
     for (let line = 64; line < size; line += 64) {
         overlay.querySelector(".bc-map-grid")!.append(marker("path", { d: `M${line} 0V${size}M0 ${line}H${size}` }));
     }
@@ -100,7 +182,8 @@ export const createInventoryRadar = (inventory: HTMLElement, data: RadarMap) => 
         event.preventDefault(); event.stopImmediatePropagation();
     };
     window.addEventListener("keydown", onKey, true);
-    const dynamic=new Map<string,{local:SVGElement;full:SVGElement}>();
+    const dynamic = new Map<string, SiteMarker>();
+    let previousCenter: RadarPoint | undefined;
     let lastUpdate = -Infinity;
     return {
         update(state: ClientState): void {
@@ -110,22 +193,13 @@ export const createInventoryRadar = (inventory: HTMLElement, data: RadarMap) => 
             const nav = resolveRadarNavigation(state.local.x, state.local.y, state.local.direction, state.local.city);
             orbTarget.update(state, nav.player, !overlay.hidden);
             const home = projectRadarPoint(nav.home, nav.player);
-            const scale = 42 / 24;
-            const image = button.querySelector("image")!;
-            image.setAttribute("width", String(size * scale)); image.setAttribute("height", String(size * scale));
-            image.setAttribute("x", String(50 - nav.player.x * scale)); image.setAttribute("y", String(50 - nav.player.y * scale));
-            for (const site of sites) {
-                const projected = projectRadarPoint(site, nav.player);
-                site.local.setAttribute("visibility", projected.outside ? "hidden" : "visible");
-                if (!projected.outside) { site.local.setAttribute("cx", String(projected.x)); site.local.setAttribute("cy", String(projected.y)); }
+            if (previousCenter?.x !== nav.player.x || previousCenter.y !== nav.player.y) {
+                // Terrain and sites move together, so static markers keep their coordinates.
+                localWorld.setAttribute("transform", `translate(${50 - nav.player.x * RADAR_SCALE} ${50 - nav.player.y * RADAR_SCALE})`);
+                for (const site of sites) updateSiteVisibility(site, nav.player);
+                previousCenter = nav.player;
             }
-            const liveSites=[
-                ...[...state.buildings.values()].map(building=>({id:`building:${building.id}`,x:building.tileX+1.5,y:building.tileY+1,color:building.cityId===state.local.city?"#77cbb6":"#e3a26d",radius:1.3})),
-                ...[...state.defenses.values()].filter(defense=>isDefenseVisibleToLocalPlayer(state,defense)).map(defense=>({id:`defense:${defense.id}`,x:defense.tileX+.5,y:defense.tileY+.5,color:defense.cityId===state.local.city?"#6bc1d1":"#ec885e",radius:.9})),
-                ...[...state.remotePlayers.values()].filter(player=>(player.cloakedUntil??0)<=Date.now() || player.city===state.local.city).map(player=>({id:`player:${player.id}`,x:(player.x+24)/48,y:(player.y+24)/48,color:player.city===state.local.city?"#79f0da":"#ff635c",radius:1.8}))
-            ];
-            const ids=new Set(liveSites.map(site=>site.id));for(const [id,pair] of dynamic)if(!ids.has(id)){pair.local.remove();pair.full.remove();dynamic.delete(id);}
-            for(const site of liveSites){let pair=dynamic.get(site.id);if(!pair){pair={local:marker("circle",{}),full:marker("circle",{})};localSites.append(pair.local);fullSites.append(pair.full);dynamic.set(site.id,pair);}const point=projectRadarPoint(site,nav.player);for(const node of [pair.local,pair.full]){node.setAttribute("fill",site.color);node.setAttribute("r",String(site.radius));}pair.local.setAttribute("visibility",point.outside?"hidden":"visible");pair.local.setAttribute("cx",String(point.x));pair.local.setAttribute("cy",String(point.y));pair.full.setAttribute("cx",String(site.x));pair.full.setAttribute("cy",String(site.y));}
+            syncLiveSites(state, nav.player, dynamic, localSites, fullSites);
             button.querySelector(".bc-radar-home")!.setAttribute("transform", `translate(${home.x} ${home.y})`);
             button.querySelector(".bc-radar-player")!.setAttribute("transform", `rotate(${nav.heading} 50 50)`);
             homeReadout.querySelector<HTMLElement>(".bc-home-arrow")!.style.transform = `rotate(${nav.bearing}deg)`;

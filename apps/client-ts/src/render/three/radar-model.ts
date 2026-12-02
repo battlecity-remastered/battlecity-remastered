@@ -8,6 +8,10 @@ export type RadarMap = {
     defenses: ReadonlyArray<{ tileX: number; tileY: number }>;
 };
 
+const RADAR_RANGE = 24;
+const RADAR_RADIUS = 42;
+export const RADAR_SCALE = RADAR_RADIUS / RADAR_RANGE;
+
 export const resolveRadarNavigation = (x: number, y: number, direction: number, city: number) => {
     const home = resolveCitySpawn(city) ?? resolveCitySpawn(0)!;
     const player = { x: (x + TILE_SIZE / 2) / TILE_SIZE, y: (y + TILE_SIZE / 2) / TILE_SIZE };
@@ -20,7 +24,7 @@ export const resolveRadarNavigation = (x: number, y: number, direction: number, 
 };
 
 // North-up local radar; distant home stays pinned to the circular rim.
-export const projectRadarPoint = (point: RadarPoint, center: RadarPoint, range = 24, radius = 42) => {
+export const projectRadarPoint = (point: RadarPoint, center: RadarPoint, range = RADAR_RANGE, radius = RADAR_RADIUS) => {
     const dx = (point.x - center.x) * radius / range;
     const dy = (point.y - center.y) * radius / range;
     const length = Math.hypot(dx, dy);

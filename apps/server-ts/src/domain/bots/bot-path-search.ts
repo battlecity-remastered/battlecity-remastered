@@ -12,13 +12,18 @@ export type PathBounds = {
     maxTileY: number;
 };
 
-type Node = {
-    x: number;
-    y: number;
-    key: string;
+type Node = TilePoint & {
     g: number;
     f: number;
-    parent?: string;
+    closed: boolean;
+    parent?: Node;
+};
+
+type Search = {
+    open: BinaryMinHeap<Node>;
+    nodes: Map<number, Node>;
+    rowWidth: number;
+    goal: TilePoint;
 };
 
 type NeighborStep = {
@@ -27,7 +32,6 @@ type NeighborStep = {
     step: number;
 };
 
-const tileKey = (x: number, y: number): string => `${x},${y}`;
 const PATH_NEIGHBORS: ReadonlyArray<NeighborStep> = [
     { dx: 1, dy: 0, step: 10 },
     { dx: -1, dy: 0, step: 10 },
@@ -56,7 +60,6 @@ export const isWithinBounds = (tileX: number, tileY: number, bounds: PathBounds)
 
 const reconstructPath = (
     terminalNode: Node,
-    allNodes: Map<string, Node>,
     tileSize: number
 ): Array<{ x: number; y: number }> => {
     const path: Array<{ x: number; y: number }> = [];
@@ -66,7 +69,7 @@ const reconstructPath = (
             x: cursor.x * tileSize,
             y: cursor.y * tileSize
         });
-        cursor = cursor.parent ? allNodes.get(cursor.parent) : undefined;
+        cursor = cursor.parent;
     }
     path.reverse();
     return path;
@@ -86,51 +89,36 @@ const isDiagonalCornerCut = (
 
 const updateOrInsertNeighbor = (
     current: Node,
-    neighbor: NeighborStep,
-    goal: TilePoint,
-    open: BinaryMinHeap<Node>,
-    openByKey: Map<string, Node>,
-    allNodes: Map<string, Node>
+    nextX: number,
+    nextY: number,
+    stepCost: number,
+    key: number,
+    existing: Node | undefined,
+    { open, nodes, goal }: Search
 ): void => {
-    const nextX = current.x + neighbor.dx;
-    const nextY = current.y + neighbor.dy;
-    const nextKey = tileKey(nextX, nextY);
-    const tentativeG = current.g + neighbor.step;
-    const existing = openByKey.get(nextKey);
-
+    const tentativeG = current.g + stepCost;
     if (existing && tentativeG >= existing.g) {
         return;
     }
+    const f = tentativeG + octileHeuristic(nextX, nextY, goal.x, goal.y);
     if (existing) {
         existing.g = tentativeG;
-        existing.f = tentativeG + octileHeuristic(nextX, nextY, goal.x, goal.y);
-        existing.parent = current.key;
+        existing.f = f;
+        existing.parent = current;
         open.update(existing);
         return;
     }
 
-    const nextNode: Node = {
-        x: nextX,
-        y: nextY,
-        key: nextKey,
-        g: tentativeG,
-        f: tentativeG + octileHeuristic(nextX, nextY, goal.x, goal.y),
-        parent: current.key
-    };
-    open.push(nextNode);
-    openByKey.set(nextKey, nextNode);
-    allNodes.set(nextKey, nextNode);
+    const node: Node = { x: nextX, y: nextY, g: tentativeG, f, closed: false, parent: current };
+    open.push(node);
+    nodes.set(key, node);
 };
 
 const expandCurrentNode = (
     current: Node,
     bounds: PathBounds,
-    closed: Set<string>,
-    goal: TilePoint,
     isPassable: (tileX: number, tileY: number) => boolean,
-    open: BinaryMinHeap<Node>,
-    openByKey: Map<string, Node>,
-    allNodes: Map<string, Node>
+    search: Search
 ): void => {
     for (const neighbor of PATH_NEIGHBORS) {
         const nextX = current.x + neighbor.dx;
@@ -138,17 +126,15 @@ const expandCurrentNode = (
         if (!isWithinBounds(nextX, nextY, bounds)) {
             continue;
         }
-        const nextKey = tileKey(nextX, nextY);
-        if (closed.has(nextKey)) {
-            continue;
-        }
-        if (!isPassable(nextX, nextY)) {
+        const key = nextX + nextY * search.rowWidth;
+        const existing = search.nodes.get(key);
+        if (existing?.closed || !isPassable(nextX, nextY)) {
             continue;
         }
         if (isDiagonalCornerCut(current, neighbor, isPassable)) {
             continue;
         }
-        updateOrInsertNeighbor(current, neighbor, goal, open, openByKey, allNodes);
+        updateOrInsertNeighbor(current, nextX, nextY, neighbor.step, key, existing, search);
     }
 };
 
@@ -215,9 +201,7 @@ export const runAStar = (
     tileSize: number,
     maxNodes: number
 ): Array<{ x: number; y: number }> | null => {
-    const startKey = tileKey(start.x, start.y);
-    const goalKey = tileKey(goal.x, goal.y);
-    if (startKey === goalKey) {
+    if (start.x === goal.x && start.y === goal.y) {
         return [{ x: goal.x * tileSize, y: goal.y * tileSize }];
     }
 
@@ -227,20 +211,17 @@ export const runAStar = (
         }
         return right.g - left.g;
     });
-    const openByKey = new Map<string, Node>();
-    const closed = new Set<string>();
-    const allNodes = new Map<string, Node>();
-
+    const nodes = new Map<number, Node>();
+    const rowWidth = bounds.maxTileX - bounds.minTileX + 1;
+    const search = { open, nodes, rowWidth, goal };
     const startNode: Node = {
-        x: start.x,
-        y: start.y,
-        key: startKey,
+        ...start,
         g: 0,
-        f: octileHeuristic(start.x, start.y, goal.x, goal.y)
+        f: octileHeuristic(start.x, start.y, goal.x, goal.y),
+        closed: false
     };
     open.push(startNode);
-    openByKey.set(startKey, startNode);
-    allNodes.set(startKey, startNode);
+    nodes.set(start.x + start.y * rowWidth, startNode);
 
     let explored = 0;
     while (open.size > 0 && explored < maxNodes) {
@@ -249,13 +230,12 @@ export const runAStar = (
         if (!current) {
             break;
         }
-        openByKey.delete(current.key);
-        closed.add(current.key);
-        if (current.key === goalKey) {
-            return reconstructPath(current, allNodes, tileSize);
+        current.closed = true;
+        if (current.x === goal.x && current.y === goal.y) {
+            return reconstructPath(current, tileSize);
         }
 
-        expandCurrentNode(current, bounds, closed, goal, isPassable, open, openByKey, allNodes);
+        expandCurrentNode(current, bounds, isPassable, search);
     }
     return null;
 };

@@ -4,7 +4,7 @@ import { addChatMessage, getChatHistoryForSocket } from "../domain/chat/ChatServ
 import { deployDefense } from "../domain/defense/DefenseService.js";
 import { emitCityFinance, getOrCreateCity } from "../domain/economy/CityEconomyService.js";
 import { collectFactoryStock } from "../domain/factories/FactoryService.js";
-import { markFakeCityCooldown } from "../domain/fake-cities/FakeCityService.js";
+import { bootstrapFakeCitiesForJoin, markFakeCityCooldown } from "../domain/fake-cities/FakeCityService.js";
 import { deployHazard } from "../domain/hazards/HazardService.js";
 import { pickupIcon } from "../domain/icons/IconDropService.js";
 import { bindSocketIdentity, resolveSocketUserId, verifyIdentityToken } from "../domain/identity/IdentityService.js";
@@ -122,6 +122,9 @@ const handlers: HandlerMap = {
                 ...label, city: assignment.city, role: assignment.role === "mayor" ? "Mayor" : "Recruit"
             }));
             context.emitter.emitTo(socketId, "lobby.assignment", assignment);
+            if (!alreadyJoined && context.state.players.has(socketId)) {
+                bootstrapFakeCitiesForJoin(context.state, context.config, context.emitter, Date.now());
+            }
             context.emitter.emit("lobby.snapshot", buildLobbySnapshot(context.state, context.config));
             emitLobbyHighScoreSnapshot(context);
             context.emitter.emitTo(socketId, "chat.history", getChatHistoryForSocket(context.state, socketId));

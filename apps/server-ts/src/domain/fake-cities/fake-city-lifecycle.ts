@@ -160,3 +160,18 @@ export const tickFakeCityLifecycle = (
 
     return { activated, deactivated };
 };
+
+// On an empty server, build the initial AI cities before the joining client's
+// world snapshot so model preparation happens on the loading screen.
+export const bootstrapFakeCitiesForJoin = (
+    state: RuntimeState,
+    config: RuntimeConfig,
+    emitter: RuntimeEmitter,
+    now: number
+): void => {
+    if (!state.fakeCities.size || countHumanPlayers(state) !== 1 || countActiveFakeCities(state) !== 0) {
+        return;
+    }
+    state.fakeCityEvaluationAt = 0;
+    tickFakeCityLifecycle(state, config, emitter, now);
+};

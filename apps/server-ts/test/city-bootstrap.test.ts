@@ -14,6 +14,32 @@ test("map-backed joins create an authoritative spawn and command centre; leaving
     runtime.handleRawEvent("pilot",makeEnvelope("lobby.leave.request",3,{}));assert.equal(state.players.has("pilot"),false);assert.equal(state.socketCities.has("pilot"),false);
 });
 
+test("the first join hydrates AI cities after the server has ticked with an empty lobby", () => {
+    const state = createRuntimeState({ fakeCityIds: [17] });
+    const messages: ReturnType<typeof makeEnvelope>[] = [];
+    const events: ReturnType<typeof makeEnvelope>[] = [];
+    const runtime = new GameRuntime({
+        emitAll: event => events.push(event),
+        emitTo: (_socket, event) => messages.push(event),
+        reject: (_socket, reason) => assert.fail(reason)
+    }, {}, state, { initializeJoinedPlayer });
+    runtime.tickBullets();
+    assert.ok(state.fakeCityEvaluationAt > Date.now());
+    assert.equal(state.fakeCities.get(17)?.active, false);
+
+    runtime.handleRawEvent("pilot", makeEnvelope("lobby.join.request", 1, { desiredCity: 0 }));
+    const city = state.fakeCities.get(17)!;
+    assert.equal(city.active, true);
+    const snapshotIndex = messages.findIndex(event => event.type === "players.snapshot");
+    const buildingIndex = messages.findIndex(event => event.type === "building.placed" &&
+        (event.payload as { id: string }).id === city.buildingIds[0]);
+    assert.ok(buildingIndex >= 0 && buildingIndex < snapshotIndex);
+
+    events.length = 0;
+    runtime.tickBullets();
+    assert.equal(events.some(event => event.type === "building.placed"), false);
+});
+
 test("map-backed city progresses from housing through research and production to armed combat",async()=>{
     const {loadBlockingTiles,loadPlacementBlockingTiles}=await import("../src/domain/map/MapService.js");
     const state=createRuntimeState({blockingTiles:loadBlockingTiles(),buildBlockingTiles:loadPlacementBlockingTiles()});

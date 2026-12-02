@@ -13,6 +13,23 @@ export const collectCityMeshes = (roots: Iterable<THREE.Object3D>): THREE.Mesh[]
     return [...unique.values()];
 };
 
+const addInstancedShadowSamples = (
+    world: THREE.Scene, warm: THREE.Scene, materialForSide: (side: THREE.Side) => THREE.MeshBasicMaterial
+): THREE.InstancedMesh[] => {
+    const samples = new Map<THREE.Side, THREE.InstancedMesh>();
+    world.traverse(object => {
+        if (!(object instanceof THREE.InstancedMesh) || !object.castShadow || Array.isArray(object.material)) return;
+        const side = object.material.side;
+        if (samples.has(side)) return;
+        const sample = new THREE.InstancedMesh(object.geometry, materialForSide(side), 1);
+        sample.castShadow = true;
+        sample.frustumCulled = false;
+        samples.set(side, sample);
+        warm.add(sample);
+    });
+    return [...samples.values()];
+};
+
 export const prepareCityModels = async (
     renderer: THREE.WebGLRenderer, world: THREE.Scene, camera: THREE.Camera,
     roots: Iterable<THREE.Object3D>
@@ -21,8 +38,12 @@ export const prepareCityModels = async (
     const warm = new THREE.Scene();
     const materialWarmup = new THREE.Group();
     const geometries = new Set<THREE.BufferGeometry>(), textures = new Set<THREE.Texture>();
-    const uploadMaterial = new THREE.MeshBasicMaterial();
-    const uploadMaterials = new Map<THREE.Side, THREE.MeshBasicMaterial>([[THREE.FrontSide, uploadMaterial]]);
+    const uploadMaterials = new Map<THREE.Side, THREE.MeshBasicMaterial>();
+    const materialForSide = (side: THREE.Side): THREE.MeshBasicMaterial => {
+        let material = uploadMaterials.get(side);
+        if (!material) { material = new THREE.MeshBasicMaterial({ side }); uploadMaterials.set(side, material); }
+        return material;
+    };
     const addTexture = (value: unknown): void => { if (value instanceof THREE.Texture && !value.isRenderTargetTexture) textures.add(value); };
     for (const source of meshes) {
         // Keep the templates' real material references alive: future clones
@@ -32,9 +53,7 @@ export const prepareCityModels = async (
             geometries.add(source.geometry);
             const proxy = source.clone(false);
             const sourceMaterial = Array.isArray(source.material) ? source.material[0]! : source.material;
-            let material = uploadMaterials.get(sourceMaterial.side);
-            if (!material) { material = new THREE.MeshBasicMaterial({ side: sourceMaterial.side }); uploadMaterials.set(sourceMaterial.side, material); }
-            proxy.material = material;
+            proxy.material = materialForSide(sourceMaterial.side);
             proxy.frustumCulled = false; proxy.castShadow = source.castShadow; warm.add(proxy);
         }
         for (const material of Array.isArray(source.material) ? source.material : [source.material]) {
@@ -48,6 +67,12 @@ export const prepareCityModels = async (
     const sun = new THREE.DirectionalLight(); sun.castShadow = true;
     sun.shadow.mapSize.set(1, 1); sun.position.set(0, 25, 0);
     warm.add(sun, sun.target);
+    // Native depth programs include the visible light counts in their key.
+    // Use the same reserved lights while warming a sample of each caster side.
+    world.traverseVisible(object => {
+        if (object instanceof THREE.Light && !object.castShadow && object.layers.test(camera.layers)) warm.add(object.clone(false));
+    });
+    const shadowSamples = addInstancedShadowSamples(world, warm, materialForSide);
     const previous = renderer.getRenderTarget(), shadowUpdate = renderer.shadowMap.needsUpdate;
     try {
         // Match the composer's linear half-float target during compilation.
@@ -61,6 +86,9 @@ export const prepareCityModels = async (
         renderer.render(warm, camera);
     } finally {
         renderer.setRenderTarget(previous); renderer.shadowMap.needsUpdate = shadowUpdate;
-        target.dispose(); for (const material of uploadMaterials.values()) material.dispose(); sun.shadow.dispose(); warm.clear();
+        target.dispose();
+        for (const sample of shadowSamples) sample.dispose();
+        for (const material of uploadMaterials.values()) material.dispose();
+        sun.shadow.dispose(); warm.clear();
     }
 };

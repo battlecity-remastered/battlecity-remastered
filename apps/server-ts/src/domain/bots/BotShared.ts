@@ -311,6 +311,19 @@ export const maybeAdvancePathWaypoint = (
     controller.pathIndex = index + 1;
 };
 
+const resolveInitialPathIndex = (path: readonly CollisionPoint[], bot: CollisionPoint): number => {
+    const [first, second] = path;
+    if (!first || !second) return 0;
+
+    // Replanning mid-step must not send the tank backwards to its previous centre.
+    const dx = second.x - first.x;
+    const dy = second.y - first.y;
+    const lengthSq = dx * dx + dy * dy;
+    const progress = ((bot.x - first.x) * dx + (bot.y - first.y) * dy) / lengthSq;
+    const distanceFromSegment = Math.abs((bot.x - first.x) * dy - (bot.y - first.y) * dx) / Math.sqrt(lengthSq);
+    return progress >= 0 && progress <= 1 && distanceFromSegment <= 2 ? 1 : 0;
+};
+
 export const maybeRebuildBotPath = (
     state: RuntimeState,
     config: RuntimeConfig,
@@ -331,32 +344,23 @@ export const maybeRebuildBotPath = (
         return;
     }
 
-    let path = findBotPath(state, config, bot.x, bot.y, target.x, target.y, {
+    const pathOptions = {
         searchRadiusTiles: options.searchRadiusTiles,
         maxNodes: options.maxNodes,
         context: options.pathContext
-    });
-    if (!path && options.fallbackTarget) {
-        path = findBotPath(state, config, bot.x, bot.y, options.fallbackTarget.x, options.fallbackTarget.y, {
-            searchRadiusTiles: options.searchRadiusTiles,
-            maxNodes: options.maxNodes,
-            context: options.pathContext
-        });
+    };
+    let path = findBotPath(state, config, bot.x, bot.y, target.x, target.y, pathOptions);
+    const fallback = options.fallbackTarget;
+    if (!path && fallback && (fallback.x !== target.x || fallback.y !== target.y)) {
+        path = findBotPath(state, config, bot.x, bot.y, fallback.x, fallback.y, pathOptions);
     }
 
     if (path) {
         controller.path = path;
+        controller.pathIndex = resolveInitialPathIndex(path, bot);
     } else {
         delete controller.path;
-    }
-    controller.pathIndex = 0;
-    // Replanning mid-step must not send the tank backwards to its previous centre.
-    if (path && path.length > 1) {
-        const first = path[0]!, second = path[1]!;
-        const dx = second.x-first.x, dy = second.y-first.y, lengthSq = dx*dx+dy*dy;
-        const progress = ((bot.x-first.x)*dx+(bot.y-first.y)*dy)/lengthSq;
-        const distanceFromSegment = Math.abs((bot.x-first.x)*dy-(bot.y-first.y)*dx)/Math.sqrt(lengthSq);
-        if (progress >= 0 && progress <= 1 && distanceFromSegment <= 2) controller.pathIndex = 1;
+        controller.pathIndex = 0;
     }
     controller.nextPathAt = now + options.pathfindIntervalMs;
     if (target.id) {

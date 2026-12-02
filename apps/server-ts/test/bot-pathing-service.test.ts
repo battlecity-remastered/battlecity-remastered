@@ -126,6 +126,26 @@ test("bot pathing accounts for adjacent defense clearance with small tiles", () 
     assert.deepEqual(pathAtTileSize(TILE), [{ x: 6 * TILE, y: 6 * TILE }]);
 });
 
+test("an unreachable bot route checks each terrain tile once per search", context => {
+    const terrain = new Set(["24,24", "25,24", "26,24", "24,25", "26,25", "24,26", "25,26", "26,26"]);
+    const lookups = new Map<string, number>();
+    const has = terrain.has.bind(terrain);
+    context.mock.method(terrain, "has", (key: string) => {
+        lookups.set(key, (lookups.get(key) ?? 0) + 1);
+        return has(key);
+    });
+    const state = createRuntimeState({ blockingTiles: terrain });
+    const options = { searchRadiusTiles: 8, maxNodes: 2_000 };
+    const findRoute = () => findBotPath(state, DEFAULT_RUNTIME_CONFIG, 15 * TILE, 15 * TILE, 25 * TILE, 25 * TILE, options);
+
+    assert.equal(findRoute(), null);
+    assert.ok(lookups.size > 200, "the search reaches the terrain around the destination");
+    assert.ok([...lookups.values()].every(count => count === 1), "neighbors reuse the earlier passability check");
+
+    terrain.delete("25,24");
+    assert.deepEqual(findRoute()?.at(-1), { x: 25 * TILE, y: 25 * TILE });
+});
+
 test("binary heap maintains min-order with updates", () => {
     const heap = new BinaryMinHeap<{ id: string; score: number }>((left, right) => left.score - right.score);
     heap.push({ id: "c", score: 30 });

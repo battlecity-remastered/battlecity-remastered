@@ -89,6 +89,23 @@ test("failed shader preparation restores every original material and render targ
     original.dispose(); mesh.geometry.dispose(); material.dispose(); normal.dispose();
 });
 
+test("loading reflects shaders even when the loading camera never drew them", async () => {
+    const steps: string[] = [];
+    const normal = new THREE.MeshNormalMaterial();
+    const renderer = {
+        getRenderTarget: () => null,
+        setRenderTarget: () => {},
+        compileAsync: async () => { steps.push("compile"); },
+        shadowMap: { needsUpdate: false },
+        info: { programs: [{ getUniforms: () => { steps.push("reflect offscreen shader"); } }] }
+    } as unknown as THREE.WebGLRenderer;
+    const composer = { render: () => { steps.push("render visible scene"); } } as unknown as EffectComposer;
+
+    await prepareRenderPasses(renderer, new THREE.Scene(), new THREE.Camera(), normal, composer);
+    assert.deepEqual(steps, ["compile", "render visible scene", "reflect offscreen shader"]);
+    normal.dispose();
+});
+
 test("static mixed geometry keeps local shading coordinates, world positions and lifecycle visibility", () => {
     const scene = new THREE.Scene(), root = new THREE.Group(), material = new THREE.MeshStandardMaterial();
     const parts = [new THREE.Mesh(new THREE.BoxGeometry(), material), new THREE.Mesh(new THREE.SphereGeometry(.3), material)];
