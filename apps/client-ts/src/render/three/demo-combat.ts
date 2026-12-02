@@ -35,7 +35,7 @@ export const createDemoCombat = (sweep: ShellSweep) => {
             const shot: CannonShot={id:++sequence,owner:"turret",muzzle:{...muzzle},forward:{x:forward.x/length,y:forward.y/length,z:forward.z/length}};
             spawn(shot);return shot;
         },
-        step: (dt: number, firing: boolean, muzzle: CombatPoint, heading32: number, nowSeconds?: number,weapon: DemoWeapon="cannon") => {
+        step: (dt: number, firing: boolean, muzzleSource: CombatPoint | (() => CombatPoint), heading32: number, nowSeconds?: number,weapon: DemoWeapon="cannon") => {
             const elapsed = Math.max(0,Math.min(dt,0.25));
             time = nowSeconds === undefined ? time+elapsed : Math.max(time,nowSeconds);
             const shots: CannonShot[] = [], impacts: ShellHit[] = [];
@@ -60,6 +60,7 @@ export const createDemoCombat = (sweep: ShellSweep) => {
             }
             if(firing && time-lastShot>=WEAPON_PROFILES[weapon].cooldown-1e-8) {
                 lastShot=time;
+                const muzzle = typeof muzzleSource === "function" ? muzzleSource() : muzzleSource;
                 const forward=cannonForward(heading32), id=++sequence;
                 const shot: CannonShot={id,muzzle:{...muzzle},forward,owner:"player",weapon};
                 shots.push(shot);

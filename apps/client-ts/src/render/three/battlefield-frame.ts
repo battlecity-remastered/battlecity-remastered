@@ -207,6 +207,7 @@ export const createBattlefieldFrame = (context: FrameContext) => {
         setDiagnostic("populationConnections", String(connections));
     };
     const shakeGround = createOrbGroundShake(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const defenseView = { camera: displayFrustum, shadow: sun.shadow.getFrustum() };
     const render = (state: ClientState): void => {
         const renderStart = performance.now();
         let stageStart = renderStart;
@@ -221,16 +222,21 @@ export const createBattlefieldFrame = (context: FrameContext) => {
         deployedPreview.forEach(deployment => deployment.update(dt));
         updatePlacement(state);
         const position = { x: state.local.x + state.movement.visualOffsetX, y: state.local.y + state.movement.visualOffsetY };
-        liveWorld?.update(state, dt); orbVictory.update(state, dt); populationDisplay.update(state, seconds);
-        setDiagnostic("orbAge", String(preview.collapse));
-        updateCollapse(state, dt);
-        tank.visible = demoMode || Boolean(state.local.id && state.local.health > 0);
         const x = (position.x + TILE_SIZE / 2) / TILE_SIZE - 256;
         const z = (position.y + TILE_SIZE / 2) / TILE_SIZE - 256;
         positionBattlefieldCamera(camera, x, z);
         shakeGround(state, camera);
         camera.updateMatrixWorld();
         displayFrustum.setFromProjectionMatrix(displayProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+        sun.position.set(x - 9, 25, z - 8);
+        sun.target.position.set(x, 0, z);
+        sun.updateWorldMatrix(true, false);
+        sun.target.updateWorldMatrix(true, false);
+        sun.shadow.updateMatrices(sun);
+        liveWorld?.update(state, dt, defenseView); orbVictory.update(state, dt); populationDisplay.update(state, seconds);
+        setDiagnostic("orbAge", String(preview.collapse));
+        updateCollapse(state, dt);
+        tank.visible = demoMode || Boolean(state.local.id && state.local.health > 0);
         finishStage("world");
         lavaEffects.update(seconds, x, z, window.innerWidth, window.innerHeight);
         buildingEffects.update(seconds, dt);
@@ -252,10 +258,7 @@ export const createBattlefieldFrame = (context: FrameContext) => {
         finishStage("interface");
         updateCombat(state, dt, seconds, weapon);
         finishStage("combat");
-        sun.position.set(x - 9, 25, z - 8);
-        sun.target.position.set(x, 0, z);
         scene.updateMatrixWorld();
-        sun.shadow.updateMatrices(sun);
         terrain.updateVisibility(displayFrustum, sun.shadow.getFrustum());
         context.tankNameplates.update(state, camera, tank, liveWorld?.playerModels, window.innerWidth, window.innerHeight);
         finishStage("matrices");

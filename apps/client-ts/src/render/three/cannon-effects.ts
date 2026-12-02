@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { createCannonAudio } from "./cannon-audio.js";
-import { fragmentShader1, fragmentShader2, vertexShader1 } from "./cannon-effects-shaders.js";
+import { createCannonParticles } from "./cannon-particles.js";
+import { fragmentShader2 } from "./cannon-effects-shaders.js";
 import { createDemoCombat, TANK_MUZZLE_DISTANCE, TANK_MUZZLE_HEIGHT, WEAPON_PROFILES, type CannonShot, type CombatPoint, type DemoWeapon, type ShellHit, type ShellSweep } from "./demo-combat.js";
 import { createDestructionEffects } from "./destruction-effects.js";
 import type { NetworkCombatFrame } from "./network-combat.js";
 
-const PARTICLES = 512, PROJECTILES = 16;
-type Particle = { active: boolean; position: THREE.Vector3; velocity: THREE.Vector3; age: number; life: number; size: number; kind: number; color: THREE.Color };
+const PROJECTILES = 16;
 
 const createProjectileMeshes = (scene: THREE.Scene) => {
     const shellGeometry = new THREE.CapsuleGeometry(0.017, 0.18, 2, 6);
@@ -28,8 +28,16 @@ export const createCannonEffects = (scene: THREE.Scene, tank: THREE.Object3D, sw
     const direction = new THREE.Vector3(), muzzle = new THREE.Vector3(), normal = new THREE.Vector3();
     let socket: THREE.Object3D | undefined;
     tank.traverse(part => { if (part.userData.role === "tank-muzzle") socket = part; });
+    // The socket updates its ancestor chain. The demo simulation requests this
+    // position once per shot, after checking the weapon cooldown.
+    const demoMuzzle = (): THREE.Vector3 => {
+        if (socket) return socket.getWorldPosition(muzzle);
+        muzzle.copy(tank.position).addScaledVector(direction, TANK_MUZZLE_DISTANCE);
+        muzzle.y += TANK_MUZZLE_HEIGHT;
+        return muzzle;
+    };
     const guns: Array<{ part: THREE.Object3D; rest: THREE.Vector3 }> = []; tank.traverse(part => { if (part.userData.role === "tank-gun") guns.push({ part, rest: part.position.clone() }); });
-    let recoilAge = 10, particleCursor = 0, flashCursor = 0, markCursor = 0;
+    let recoilAge = 10, flashCursor = 0, markCursor = 0;
     let shotsFired = 0, impactCount = 0, metalImpacts = 0, rockImpacts = 0;
     let turretShots = 0, tankHits = 0, muzzleLightAge = 10;
     const pendingShots: CannonShot[] = [];
@@ -38,21 +46,7 @@ export const createCannonEffects = (scene: THREE.Scene, tank: THREE.Object3D, sw
     const { shells, laserTrails } = createProjectileMeshes(scene);
     const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
 
-    const positions = new Float32Array(PARTICLES * 3), colors = new Float32Array(PARTICLES * 3), sizes = new Float32Array(PARTICLES), opacities = new Float32Array(PARTICLES), kinds = new Float32Array(PARTICLES);
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
-    geometry.setAttribute("particleColor", new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage));
-    geometry.setAttribute("particleSize", new THREE.BufferAttribute(sizes, 1).setUsage(THREE.DynamicDrawUsage));
-    geometry.setAttribute("particleOpacity", new THREE.BufferAttribute(opacities, 1).setUsage(THREE.DynamicDrawUsage));
-    geometry.setAttribute("particleKind", new THREE.BufferAttribute(kinds, 1));
-    const particles = Array.from({ length: PARTICLES }, (): Particle => ({ active: false, position: new THREE.Vector3(), velocity: new THREE.Vector3(), age: 0, life: 0, size: 0, kind: 0, color: new THREE.Color() }));
-    const particleMaterial = new THREE.ShaderMaterial({
-        transparent: true, depthWrite: false,
-        uniforms: { particleRatio: { value: Math.min(window.devicePixelRatio, 1.75) } },
-        vertexShader: vertexShader1,
-        fragmentShader: fragmentShader1
-    });
-    const cloud = new THREE.Points(geometry, particleMaterial); cloud.frustumCulled = false; scene.add(cloud);
+    const { emit, update: updateParticles } = createCannonParticles(scene, groundHeight);
 
     const coneGeometry = new THREE.ConeGeometry(0.10, 0.34, 16); coneGeometry.translate(0, 0.17, 0);
     const hotGeometry = new THREE.SphereGeometry(0.034, 12, 8);
@@ -91,12 +85,6 @@ export const createCannonEffects = (scene: THREE.Scene, tank: THREE.Object3D, sw
         return { mesh, velocity: new THREE.Vector3(), spin: new THREE.Vector3(), age: 10, bounced: false };
     });
 
-    const emit = (origin: CombatPoint, velocity: THREE.Vector3, kind: number, size: number, life: number, color: THREE.Color): void => {
-        const particle = particles[particleCursor++ % PARTICLES]!;
-        particle.active = true; particle.position.set(origin.x, origin.y, origin.z); particle.velocity.copy(velocity);
-        particle.age = 0; particle.life = life; particle.size = size; particle.kind = kind; particle.color.copy(color);
-        kinds[(particleCursor - 1) % PARTICLES] = kind;
-    };
     const randomVelocity = new THREE.Vector3(), impactOrigin = new THREE.Vector3(), forwardNormal = new THREE.Vector3(0, 0, 1);
     const exhaust = new THREE.Vector3(), exhaustVelocity = new THREE.Vector3();
     const randomDirection = (): THREE.Vector3 => randomVelocity.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize();
@@ -180,23 +168,6 @@ export const createCannonEffects = (scene: THREE.Scene, tank: THREE.Object3D, sw
             mark.mesh.visible = mark.age < 18; mark.age += dt;
         }
     };
-    const updateParticles = (dt: number) => {
-        for (let i = 0; i < PARTICLES; i++) {
-            const p = particles[i]!;
-            if (!p.active) { opacities[i] = 0; continue; }
-            p.age += dt; const life = p.age / p.life;
-            if (life >= 1) { p.active = false; opacities[i] = 0; continue; }
-            p.velocity.multiplyScalar(Math.exp(-dt * (p.kind === 1 ? 0.8 : 2.0)));
-            p.velocity.y += dt * (p.kind === 0 ? 0.35 : p.kind === 1 ? -4.2 : -0.65);
-            p.position.addScaledVector(p.velocity, dt);
-            const floor = groundHeight(p.position.x, p.position.z);
-            if (p.position.y < floor + 0.015 && p.kind === 1) { p.position.y = floor + 0.015; p.velocity.y = Math.abs(p.velocity.y) * 0.20; }
-            p.position.toArray(positions, i * 3); p.color.toArray(colors, i * 3);
-            sizes[i] = p.size * (p.kind === 1 ? 1 : 1 + life * 3.0);
-            opacities[i] = (p.kind === 1 ? 0.85 : p.kind === 2 ? 0.30 : 0.23) * Math.pow(1 - life, 1.5);
-        }
-        for (const attribute of Object.values(geometry.attributes)) attribute.needsUpdate = true;
-    };
     const updateShells = (activeShells: ReadonlyArray<import("./demo-combat.js").DemoShell>) => {
         shells.count = Math.min(PROJECTILES, activeShells.length);
         laserTrails.count = 0;
@@ -250,11 +221,8 @@ export const createCannonEffects = (scene: THREE.Scene, tank: THREE.Object3D, sw
             tank.rotation.order = "YXZ"; tank.rotation.x = kick * 0.018;
             direction.set(Math.sin(heading32 * Math.PI / 16), 0, -Math.cos(heading32 * Math.PI / 16));
             tank.position.addScaledVector(direction, -kick * 0.025);
-            tank.updateWorldMatrix(true, true);
-            if (socket) socket.getWorldPosition(muzzle);
-            else muzzle.copy(tank.position).addScaledVector(direction, TANK_MUZZLE_DISTANCE).add(new THREE.Vector3(0, TANK_MUZZLE_HEIGHT, 0));
             const now = performance.now() / 1000;
-            const events = external ?? combat.step(now - lastSimulationTime, firing, muzzle, heading32, now, weapon);
+            const events = external ?? combat.step(now - lastSimulationTime, firing, demoMuzzle, heading32, now, weapon);
             const activeShells = external?.shells ?? combat.shells;
             lastSimulationTime = now;
             showShots(events.shots); showShots(pendingShots); pendingShots.length = 0;
