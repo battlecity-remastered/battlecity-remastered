@@ -13,6 +13,7 @@ export const applySurfaceFinish = (root: THREE.Object3D): void => {
         if (chrome) material.envMapIntensity = 1.6;
         const painted = /armour/i.test(material.name);
         const paint = /paint|Lettering/i.test(material.name);
+        if (paint) material.userData.finishCutout = true;
         const stone = /apron/i.test(material.name);
         const previous = material.onBeforeCompile;
         const previousKey = material.customProgramCacheKey();

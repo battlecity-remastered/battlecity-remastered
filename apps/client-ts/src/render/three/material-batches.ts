@@ -1,4 +1,7 @@
+import { createBuildingRenderList } from "./building-render-list.js";
+import { createBuildingVisibility } from "./building-visibility.js";
 import * as THREE from "three";
+import { createBuildingShadowMaterials, matchBatchColorTexture, registerBuildingDepth } from "./building-depth.js";
 import { mergeStaticBuildingGeometry, preserveBuildingLocalShading } from "./static-building-geometry.js";
 
 type Batch = { sources: THREE.Mesh[]; mesh?: THREE.Mesh; previous?: Float64Array; ids?: number[] };
@@ -24,6 +27,7 @@ const createMesh = (batch: Batch, materialFor: (source: THREE.Material, kind: st
     let vertices = 0, indices = 0;
     for (const geometry of geometries) { vertices += geometry.attributes.position!.count; indices += geometry.index?.count ?? 0; }
     const mesh = new THREE.BatchedMesh(capacity(batch.sources.length), capacity(vertices), capacity(indices), materialFor(first.material as THREE.Material, "batched"));
+    matchBatchColorTexture(mesh);
     const geometryIds = new Map<THREE.BufferGeometry, number>();
     for (const geometry of geometries) geometryIds.set(geometry, mesh.addGeometry(geometry));
     batch.ids = batch.sources.map(source => mesh.addInstance(geometryIds.get(source.geometry)!));
@@ -54,6 +58,8 @@ const refreshBounds = (mesh: THREE.Mesh, sources: THREE.Mesh[], previous: Float6
 // mixed geometry uses native multi-draw with per-object frustum culling.
 export const createMaterialBatches = (scene: THREE.Scene, initialRoots: ReadonlyArray<THREE.Object3D>, multiDraw = true) => {
     const roots = new Set<THREE.Object3D>(), groups = new Map<string, Batch>();
+    const renderList = createBuildingRenderList(scene);
+    const shadowMaterials = createBuildingShadowMaterials();
     const pending = new Set<Batch>();
     const variants = new Map<string, THREE.Material>();
     const materialFor = (source: THREE.Material, kind: string): THREE.Material => {
@@ -70,14 +76,19 @@ export const createMaterialBatches = (scene: THREE.Scene, initialRoots: Readonly
     const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
     const resize = (batch: Batch): void => {
         pending.delete(batch);
+        if (batch.mesh instanceof THREE.InstancedMesh) renderList.instances.unregister(batch.mesh);
         releaseMesh(batch.mesh);
         delete batch.mesh; delete batch.previous; delete batch.ids;
         if (batch.sources.length < 2) { for (const source of batch.sources) source.visible = true; return; }
         const first = batch.sources[0]!, mesh = createMesh(batch, materialFor);
         mesh.name = "Spatial building batch"; mesh.castShadow = first.castShadow; mesh.receiveShadow = first.receiveShadow;
+        registerBuildingDepth(mesh);
+        shadowMaterials.assign(mesh);
+        renderList.batches.add(mesh);
         mesh.layers.mask = first.layers.mask; mesh.renderOrder = first.renderOrder;
         mesh.updateMatrix(); mesh.matrixAutoUpdate = false;
         scene.add(mesh); batch.mesh = mesh;
+        if (mesh instanceof THREE.InstancedMesh) renderList.instances.register(mesh);
         batch.previous = new Float64Array(batch.sources.length * 16).fill(NaN);
         for (const source of batch.sources) source.visible = false;
     };
@@ -88,6 +99,7 @@ export const createMaterialBatches = (scene: THREE.Scene, initialRoots: Readonly
         const changed = new Set<Batch>();
         root.traverse(object => {
             if (!(object instanceof THREE.Mesh) || object instanceof THREE.SkinnedMesh || object instanceof THREE.InstancedMesh || object instanceof THREE.BatchedMesh || !object.visible || Array.isArray(object.material) || object.material.transparent || object.morphTargetInfluences?.length) return;
+            registerBuildingDepth(object);
             const layout = Object.keys(object.geometry.attributes).map(name => { const attribute = object.geometry.attributes[name]!; return `${name}:${attribute.itemSize}:${attribute.normalized}`; }).sort().join("/");
             const key = `${cell}/${object.material.uuid}/${object.castShadow}/${object.receiveShadow}/${object.layers.mask}/${object.renderOrder}/${Boolean(object.geometry.index)}/${layout}${multiDraw ? "" : `/${object.geometry.uuid}`}`;
             let batch = groups.get(key);
@@ -131,8 +143,10 @@ export const createMaterialBatches = (scene: THREE.Scene, initialRoots: Readonly
     };
     for (const root of initialRoots) register(root, true);
     update();
-    return { register, unregister, update, get count(): number { return [...groups.values()].filter(batch => batch.mesh).length; }, dispose(): void {
+    return { renderVisible: createBuildingVisibility(roots, renderList.draw), register, unregister, update, get count(): number { return [...groups.values()].filter(batch => batch.mesh).length; }, dispose(): void {
         for (const batch of groups.values()) { releaseMesh(batch.mesh); for (const source of batch.sources) source.visible = true; }
+        renderList.instances.dispose();
+        shadowMaterials.dispose();
         groups.clear(); roots.clear(); pending.clear();
         for (const material of variants.values()) material.dispose(); variants.clear();
     } };

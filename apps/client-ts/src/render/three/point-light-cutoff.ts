@@ -1,3 +1,4 @@
+import { withReservedLightGroups } from "./reserved-light-groups.js";
 import { ShaderChunk } from "three";
 
 // Three's PBR loop evaluates every point light, even beyond its finite range.
@@ -18,5 +19,5 @@ ${sample}`);
 };
 
 export const enablePointLightCutoff = (): void => {
-    ShaderChunk.lights_fragment_begin = withPointLightCutoff(ShaderChunk.lights_fragment_begin);
+    ShaderChunk.lights_fragment_begin = withReservedLightGroups(withPointLightCutoff(ShaderChunk.lights_fragment_begin));
 };

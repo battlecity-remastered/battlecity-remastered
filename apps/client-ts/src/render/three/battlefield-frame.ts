@@ -8,8 +8,9 @@ import { TILE_SIZE } from "../../gameplay/world-viewport.js";
 import { isGhostTileBlocked } from "../../ui/build-menu/GhostPlacement.js";
 import { createBombFuse } from "./bomb-fuse.js";
 import { createBuildingBatches } from "./building-batches.js";
-import { thawBuildingTransforms } from "./building-transforms.js";
+import { thawBuildingTransforms, updateBattlefieldMatrices } from "./building-transforms.js";
 import { createOrbGroundShake } from "./orb-ground-shake.js";
+import { createShadowReceiverCull } from "./shadow-receivers.js";
 import { createBattlefieldCamera, positionBattlefieldCamera } from "./camera.js";
 import { createCannonEffects } from "./cannon-effects.js";
 import { createDefenseTurrets } from "./defense-turrets.js";
@@ -207,6 +208,9 @@ export const createBattlefieldFrame = (context: FrameContext) => {
         setDiagnostic("populationConnections", String(connections));
     };
     const shakeGround = createOrbGroundShake(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const cullShadows = createShadowReceiverCull(sun);
+    const renderPasses = () => composer.render();
+    const draw = () => buildingBatches!.renderVisible(displayFrustum, sun.shadow.getFrustum(), renderPasses);
     const defenseView = { camera: displayFrustum, shadow: sun.shadow.getFrustum() };
     const render = (state: ClientState): void => {
         const renderStart = performance.now();
@@ -258,7 +262,8 @@ export const createBattlefieldFrame = (context: FrameContext) => {
         finishStage("interface");
         updateCombat(state, dt, seconds, weapon);
         finishStage("combat");
-        scene.updateMatrixWorld();
+        updateBattlefieldMatrices(scene);
+        terrain.updateGround(renderer, x, z);
         terrain.updateVisibility(displayFrustum, sun.shadow.getFrustum());
         context.tankNameplates.update(state, camera, tank, liveWorld?.playerModels, window.innerWidth, window.innerHeight);
         finishStage("matrices");
@@ -268,7 +273,7 @@ export const createBattlefieldFrame = (context: FrameContext) => {
         const drawStart = performance.now();
         renderer.domElement.dataset.sceneCpuMs = (drawStart - renderStart).toFixed(2);
         context.lightWarmup.update();
-        composer.render();
+        cullShadows(displayFrustum, draw);
         context.lightWarmup.afterRender();
         finishStage("sceneDraw");
         inventory?.render(seconds);

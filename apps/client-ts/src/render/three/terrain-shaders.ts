@@ -1,10 +1,5 @@
 // Shader source is kept separate from lifecycle and simulation code.
-export const materialPatch1 = `
-varying vec3 terrainPosition;
-uniform float terrainTime;
-uniform sampler2D terrainMask;
-uniform sampler2D terrainMineral;
-uniform float terrainMapSize;
+export const groundNoise = `
 float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
     p += dot(p, p + 45.32);
@@ -25,6 +20,22 @@ float fbm(vec2 p) {
     }
     return n;
 }
+vec2 terrainDetail(vec2 p) {
+    float tint = 0.58 + fbm(p * 0.4) * 0.28 + fbm(p * 6.0) * 0.10;
+    return vec2(tint, fbm(p * 5.0) * 0.028);
+}
+`;
+
+export const materialPatch1 = `
+varying vec3 terrainPosition;
+uniform float terrainTime;
+uniform sampler2D terrainMask;
+uniform sampler2D terrainMineral;
+uniform sampler2D groundDetail;
+uniform vec2 groundOrigin;
+uniform float groundSpan;
+uniform float terrainMapSize;
+${groundNoise}
 vec2 cells(vec2 p) {
     vec2 i = floor(p), f = fract(p);
     float first = 9.0, second = 9.0;
@@ -81,10 +92,11 @@ export const groundColor = (masked: boolean): string => `
             #include <color_fragment>
             vec2 p = terrainPosition.xz;
             ${masked ? carveLavaOpening : ""}
-            float broad = fbm(p * 0.4);
-            float strata = fbm(p * 6.0);
+            vec2 local = p - groundOrigin;
+            bool cached = all(greaterThan(local, vec2(0.02))) && all(lessThan(local, vec2(groundSpan - 0.02)));
+            vec2 detail = cached ? textureLod(groundDetail, p / groundSpan, 0.).rg : terrainDetail(p);
             vec3 mineral = texture2D(map, p * 0.25).rgb;
-            diffuseColor.rgb = mineral * (0.58 + broad * 0.28 + strata * 0.10);
+            diffuseColor.rgb = mineral * detail.x;
         `;
 
 export const materialPatch4 = `
@@ -95,8 +107,10 @@ export const materialPatch4 = `
 export const materialPatch5 = `
             #include <normal_fragment_maps>
             // Derivatives of world-space relief keep the surface readable at any zoom.
-            float relief = stoneHeight(terrainPosition.xz);
-            #ifndef USE_MAP
+            #ifdef USE_MAP
+                float relief = detail.y + noise2(terrainPosition.xz * 85.0) * 0.002;
+            #else
+                float relief;
                 // Select the relief before taking derivatives below. Both
                 // functions are pure noise: no texture derivatives in the branch.
                 if (liquid > 0.0) {

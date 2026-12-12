@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { LoadedMap } from "../../world/map-loader.js";
+import { createGroundCache } from "./ground-cache.js";
 import { createTerrainChunks } from "./terrain-chunks.js";
 import { groundColor, materialPatch1, materialPatch2, materialPatch4, materialPatch5, materialPatch6 } from "./terrain-shaders.js";
 // One render world unit is one 48px legacy tile. Surface decoration follows
@@ -18,7 +19,7 @@ const noiseGLSL = materialPatch1;
 type TerrainSurface = "ground" | "underlay" | "lava";
 const makeSurface = (surface: TerrainSurface, time: {
     value: number;
-}, groundTexture: THREE.Texture, mask: THREE.DataTexture): THREE.MeshStandardMaterial => {
+}, groundTexture: THREE.Texture, mask: THREE.DataTexture, cache?: ReturnType<typeof createGroundCache>): THREE.MeshStandardMaterial => {
     const lava = surface === "lava";
     const material = new THREE.MeshStandardMaterial({
         color: 0xffffff, roughness: lava ? 0.72 : 0.94, metalness: 0.02,
@@ -28,6 +29,7 @@ const makeSurface = (surface: TerrainSurface, time: {
     });
     material.onBeforeCompile = (shader) => {
         shader.uniforms.terrainTime = time;
+        if (cache) Object.assign(shader.uniforms, cache.uniforms);
         shader.uniforms.terrainMask = { value: mask };
         shader.uniforms.terrainMineral = { value: groundTexture };
         shader.uniforms.terrainMapSize = { value: mask.image.width };
@@ -138,6 +140,8 @@ const addTerrainMesh = (root: THREE.Group, vertices: TerrainVertices, material: 
 };
 
 export const createTerrain = (data: LoadedMap, scene: THREE.Scene, groundTexture: THREE.Texture): {
+    invalidateGround: () => void;
+    updateGround: ReturnType<typeof createGroundCache>["update"];
     update: (seconds: number) => void;
     dispose: () => void;
     configureDepthMaterial: (material: THREE.MeshNormalMaterial) => void;
@@ -152,8 +156,9 @@ export const createTerrain = (data: LoadedMap, scene: THREE.Scene, groundTexture
     const mask = new THREE.DataTexture(pixels, size, size, THREE.RedFormat);
     mask.minFilter = mask.magFilter = THREE.LinearFilter;
     mask.needsUpdate = true;
-    const earth = makeSurface("ground", time, groundTexture, mask);
-    const underlay = makeSurface("underlay", time, groundTexture, mask);
+    const cache = createGroundCache();
+    const earth = makeSurface("ground", time, groundTexture, mask, cache);
+    const underlay = makeSurface("underlay", time, groundTexture, mask, cache);
     const lava = makeSurface("lava", time, groundTexture, mask);
     const rockMaterial = new THREE.MeshStandardMaterial({ color: 0xb28a68, map: groundTexture, roughness: 0.93, flatShading: true });
     const rockGeometry = new THREE.IcosahedronGeometry(1, 2);
@@ -200,7 +205,9 @@ export const createTerrain = (data: LoadedMap, scene: THREE.Scene, groundTexture
     return {
         colliders, updateVisibility: chunks.updateVisibility,
         update: (seconds) => { time.value = seconds; },
-        dispose: () => mask.dispose(),
+        invalidateGround: cache.invalidate,
+        updateGround: cache.update,
+        dispose: () => { cache.dispose(); mask.dispose(); },
         // AO's override material must see the same holes and bank displacement
         // as the color pass, otherwise it shades an imaginary flat tiled floor.
         configureDepthMaterial: (material) => {

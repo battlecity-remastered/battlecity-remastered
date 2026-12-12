@@ -40,6 +40,8 @@ import { createRoleTank } from "./tank-role.js";
 import { createTerrain } from "./terrain.js";
 import type { ThreeBattlefield } from "./battlefield-types.js";
 export type { ThreeBattlefield } from "./battlefield-types.js";
+const layoutEvents = new Set(["building.placed", "building.demolished", "defense.spawn", "defense.remove"]);
+
 export const createThreeBattlefield = async (mapData: LoadedMap, industrialBuildings: ReadonlyArray<IndustrialBuilding> = [], defenses: ReadonlyArray<DemoDefense> = [], actions?: ReturnType<typeof createThreeGameActions>, inspect?: (resources: { renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.OrthographicCamera; composer: EffectComposer; cannon: ReturnType<typeof createCannonEffects> }) => void): Promise<ThreeBattlefield> => {
     const demoMode = isThreeDemoMode();
     const { scene, renderer, setDiagnostic, environment, sun } = createBattlefieldRenderer();
@@ -76,9 +78,19 @@ export const createThreeBattlefield = async (mapData: LoadedMap, industrialBuild
                 }
             });
         }
-        industrialAssets.get("housing")!.scene.traverse(part => { if (part instanceof THREE.Mesh) { const materials = Array.isArray(part.material) ? part.material : [part.material]; for (const material of materials) if (material instanceof THREE.MeshStandardMaterial && !/glow/i.test(material.name)) { material.envMapIntensity = .55; material.roughness = Math.max(.52, material.roughness); } } });
-        addProductNameplate(industrialAssets.get("housing")!.scene, "HOUSING", new THREE.Vector3(0, .92, 1.20));
-        setSupportBuildingTemplate(300, industrialAssets.get("housing")!.scene);
+        const housing = industrialAssets.get("housing")!.scene;
+        // Support buildings skip the rotation applied by createIndustrialVisual.
+        housing.rotation.y = Math.PI;
+        housing.traverse((part) => {
+            if (!(part instanceof THREE.Mesh)) return;
+            for (const material of Array.isArray(part.material) ? part.material : [part.material]) {
+                if (!(material instanceof THREE.MeshStandardMaterial) || /glow/i.test(material.name)) continue;
+                material.envMapIntensity = 0.55;
+                material.roughness = Math.max(0.52, material.roughness);
+            }
+        });
+        addProductNameplate(housing, "HOUSING", new THREE.Vector3(0, 1.86, -1.15));
+        setSupportBuildingTemplate(300, housing);
         const poolMaterial = createBuildingMaterialPool();
         for (const asset of [centerAsset, ...industrialAssets.values()]) poolMaterial(asset.scene);
     };
@@ -211,7 +223,7 @@ export const createThreeBattlefield = async (mapData: LoadedMap, industrialBuild
     const { ghost, dropReticle } = createPlacementPreviews(scene);
     const camera = createBattlefieldCamera(window.innerWidth, window.innerHeight); camera.layers.enable(1);
     const displayFrustum = new THREE.Frustum(), displayProjection = new THREE.Matrix4();
-    const { composer, heatPass, resize, ambientOcclusion, lightWarmup } = createBattlefieldPostprocessing(renderer, scene, camera, terrain, sun);
+    const { detachCaches, composer, heatPass, resize, ambientOcclusion, lightWarmup, invalidateAO } = createBattlefieldPostprocessing(renderer, scene, camera, terrain, sun);
     resize();
     inspect?.({ renderer, scene, camera, composer, cannon });
     await cannon.prepareDestruction(renderer, camera);
@@ -227,14 +239,17 @@ export const createThreeBattlefield = async (mapData: LoadedMap, industrialBuild
         canvas: renderer.domElement, render, resize,
         prepare: async state => {
             lightWarmup.reset();
+            invalidateAO?.();
             const start = performance.now();
             const x = (state.local.x + 24) / 48 - 256, z = (state.local.y + 24) / 48 - 256;
             positionBattlefieldCamera(camera, x, z); tank.position.set(x, 0, z);
             sun.position.set(x - 9, 25, z - 8); sun.target.position.set(x, 0, z);
             liveWorld?.update(state, 0); lightWarmup.update(); scene.updateMatrixWorld(); buildingBatches!.update(true);
+            tankCloak.prepareAlternate(renderer, camera, scene, composer.readBuffer);
             await prepareCityModels(renderer, scene, camera, [tank, mayorAsset.scene, centerAsset.scene, ...[...industrialAssets.values()].map(asset => asset.scene), ...scene.children.filter(root => root.userData.renderTileX !== undefined)]);
             await researchDisplays.prepare(inventoryTemplates.values());
             await inventory.prepare();
+            terrain.updateGround(renderer, x, z);
             await prepareRenderPasses(renderer, scene, camera, ambientOcclusion.normalMaterial, composer);
             setDiagnostic("cityPrepareMs", (performance.now() - start).toFixed(0));
         },
@@ -245,7 +260,11 @@ export const createThreeBattlefield = async (mapData: LoadedMap, industrialBuild
             for (const root of scene.children) { if ([...state.buildings.values()].some(building => root.userData.renderTileX === building.tileX && root.userData.renderTileY === building.tileY) || root.userData.previewDefenseId) { collapsing.push({ root, scale: root.scale.clone(), y: root.position.y, delay: .3 + Math.hypot(root.position.x - (city.tileX - 254.5), root.position.z - (city.tileY - 254.5)) * .035 }); } }
             state.inventory.set(5, (state.inventory.get(5) ?? 0) - 1); state.events.lastOrbEvent = { sourceCityId: state.local.city, targetCityId: state.local.city, by: state.local.id!, awardedScore: 0, at: Date.now() }; return true;
         },
-        observeServerEvent: (event, state) => { networkCombat.observe(event, state); liveWorld?.observe(event); },
+        observeServerEvent: (event, state) => {
+            if (layoutEvents.has(event.type)) invalidateAO?.();
+            networkCombat.observe(event, state);
+            liveWorld?.observe(event);
+        },
         pickBuilding: (clientX, clientY, state) => { raycaster.setFromCamera(new THREE.Vector2(clientX / window.innerWidth * 2 - 1, 1 - clientY / window.innerHeight * 2), camera); const roots = scene.children.filter(root => root.visible && root.userData.renderTileX !== undefined && [...state.buildings.values()].some(building => building.tileX === root.userData.renderTileX && building.tileY === root.userData.renderTileY)); const hit = raycaster.intersectObjects(roots, true)[0]; if (!hit) return null; let root: THREE.Object3D = hit.object; while (root.parent && root.parent !== scene) root = root.parent; return [...state.buildings.values()].find(building => building.tileX === root.userData.renderTileX && building.tileY === root.userData.renderTileY) ?? null; },
         pickGround: (clientX, clientY) => { raycaster.setFromCamera(new THREE.Vector2(clientX / window.innerWidth * 2 - 1, 1 - clientY / window.innerHeight * 2), camera); const point = raycaster.ray.intersectPlane(floor, new THREE.Vector3()); return point ? { tileX: Math.floor(point.x + 256), tileY: Math.floor(point.z + 256) } : null; },
         dispose: () => {
@@ -264,6 +283,7 @@ export const createThreeBattlefield = async (mapData: LoadedMap, industrialBuild
             for (const effects of machinery.values()) effects.dispose();
             groundTexture.dispose();
             nameplates.forEach(texture => texture.dispose());
+            detachCaches();
             terrain.dispose();
             composer.passes.forEach(pass => pass.dispose());
             composer.dispose();

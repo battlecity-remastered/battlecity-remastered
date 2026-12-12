@@ -58,6 +58,14 @@ test("city preparation warms instanced shadows with the battlefield light count"
             const samples = scene.children.filter(object => object instanceof THREE.InstancedMesh);
             assert.deepEqual(samples.map(sample => (sample.material as THREE.Material).side), [THREE.FrontSide, THREE.DoubleSide]);
             assert.ok(samples.every(sample => sample.castShadow && !sample.frustumCulled && sample.count === 1));
+            // WebGLShadowMap reuses its depth material even when the caster side changes.
+            const depth = new THREE.MeshDepthMaterial();
+            for (const sample of samples) {
+                const version = depth.version;
+                sample.onBeforeShadow(renderer, scene, camera, camera, geometry, depth, new THREE.Group());
+                assert.equal(depth.version, version + 1, "each side requests its own program lookup");
+            }
+            depth.dispose();
             assert.equal(scene.children.filter(object => object instanceof THREE.PointLight).length, 2);
             assert.equal(renderer.shadowMap.needsUpdate, true);
             for (const sample of samples) sample.addEventListener("dispose", () => { samplesDisposed++; });

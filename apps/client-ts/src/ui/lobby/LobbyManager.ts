@@ -188,6 +188,8 @@ export const createLobbyManager = (
             }
 
             const localAssignment = updateAssignmentStatus();
+            // Keep join timeouts and confirmations live while the panel is hidden.
+            if (!showLobby) return;
 
             subtitle.textContent = `Current city: ${getCityDisplayName(state.local.city)} • Filter: ${resolveFilterLabel(state)}`;
 

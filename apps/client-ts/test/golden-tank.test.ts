@@ -32,12 +32,14 @@ test("actual recruit and mayor assets turn gold independently, preserve team opt
     const original: Array<{ part: THREE.Mesh; material: THREE.MeshStandardMaterial; color: string; roughness: number; metalness: number }> = [];
     root.traverse(part => { if (part instanceof THREE.Mesh && part.material instanceof THREE.MeshStandardMaterial) original.push({ part, material: part.material,
         color: part.material.color.getHexString(), roughness: part.material.roughness, metalness: part.material.metalness }); });
+    assert.ok(original.every(o => o.material.transparent && o.material.forceSinglePass));
     const geometry = original.map(o => o.part.geometry); updateTankTeam(root, false, true);
     const armour = original.filter(o => /DX .*armour|Mayor .*armour|Mayor .*dome/.test(o.material.name));
     assert.equal(armour.length, 4);
     for (const entry of armour) assert.equal(entry.material.color.getHexString(), /cyan|dome/.test(entry.material.name) ? "f2cb70" : "b98932");
     updateTankRole(root, true); assert.equal(root.children[1]!.visible, true); assert.equal(root.children[0]!.visible, false);
     cloak.update(true); updateTankTeam(root, true, true);
+    assert.ok(original.every(o => !o.material.forceSinglePass));
     assert.ok(original.every(o => o.material.opacity === .24 && !o.material.depthWrite));
     const optics = original.find(o => o.material.name === "Command glow"); assert.ok(optics); assert.equal(optics.material.color.getHexString(), "ff563e");
     cloak.update(false); updateTankTeam(root, false, false);
@@ -45,6 +47,7 @@ test("actual recruit and mayor assets turn gold independently, preserve team opt
         assert.equal(entry.material.color.getHexString(), entry.color);
         assert.equal(entry.material.roughness, entry.roughness); assert.equal(entry.material.metalness, entry.metalness);
         assert.equal(entry.material.opacity, 1);
+        assert.equal(entry.material.forceSinglePass, true);
     }
     assert.deepEqual(original.map(o => o.part.geometry), geometry, "no geometry added or changed");
     let otherGold = false; other.traverse(part => { if (part instanceof THREE.Mesh) otherGold ||= part.material.userData.tankOriginalFinish !== undefined; });

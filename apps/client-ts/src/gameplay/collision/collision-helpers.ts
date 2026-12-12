@@ -18,7 +18,7 @@ const resolveBlockingHeightTiles = (buildingType: number): number => {
     return BUILDING_FOOTPRINT_TILES;
 };
 
-export const collectStructureBlockingRects = (state: ClientState): BlockingRect[] => {
+const buildStructureBlockingRects = (state: ClientState): BlockingRect[] => {
     const blocks: BlockingRect[] = [];
     for (const building of state.buildings.values()) {
         const blockingHeightTiles = resolveBlockingHeightTiles(building.type);
@@ -32,5 +32,34 @@ export const collectStructureBlockingRects = (state: ClientState): BlockingRect[
     for (const defense of state.defenses.values()) {
         blocks.push(tileToRect(defense.tileX, defense.tileY, TILE_SIZE));
     }
+    return blocks;
+};
+
+// Keep one snapshot per client. Prediction can hold an older snapshot during
+// replay, so replace the array on change and never edit published rectangles.
+const snapshots = new WeakMap<ClientState, readonly BlockingRect[]>();
+
+const matchesLayout = (state: ClientState, blocks: readonly BlockingRect[]): boolean => {
+    if (blocks.length !== state.buildings.size + state.defenses.size) return false;
+    let index = 0;
+    for (const building of state.buildings.values()) {
+        const block = blocks[index++]!;
+        if (block.x !== building.tileX * TILE_SIZE || block.y !== building.tileY * TILE_SIZE ||
+            block.width !== TILE_SIZE * BUILDING_FOOTPRINT_TILES ||
+            block.height !== TILE_SIZE * resolveBlockingHeightTiles(building.type)) return false;
+    }
+    for (const defense of state.defenses.values()) {
+        const block = blocks[index++]!;
+        if (block.x !== defense.tileX * TILE_SIZE || block.y !== defense.tileY * TILE_SIZE ||
+            block.width !== TILE_SIZE || block.height !== TILE_SIZE) return false;
+    }
+    return true;
+};
+
+export const collectStructureBlockingRects = (state: ClientState): readonly BlockingRect[] => {
+    const previous = snapshots.get(state);
+    if (previous && matchesLayout(state, previous)) return previous;
+    const blocks = buildStructureBlockingRects(state);
+    snapshots.set(state, blocks);
     return blocks;
 };

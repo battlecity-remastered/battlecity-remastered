@@ -25,8 +25,8 @@ export const createLiveWorld = (scene: THREE.Scene, tankTemplate: THREE.Object3D
     const fuses = new Map<string, ReturnType<typeof createBombFuse>>();
     const cloaks = new Map<string, ReturnType<typeof createTankCloak>>();
     const removeMissing = (models: Map<string, THREE.Object3D>, ids: { has: (id: string) => boolean }): void => {
-        for (const [id, model] of models) {
-            if (ids.has(id)) continue;
+        models.forEach((model, id) => {
+            if (ids.has(id)) return;
             const destroyed = destroyedIds.delete(id), deployment = deployments.get(id);
             if (destroyed) deployment?.prepareForDestruction();
             deployment?.dispose(); deployments.delete(id);
@@ -38,7 +38,7 @@ export const createLiveWorld = (scene: THREE.Scene, tankTemplate: THREE.Object3D
                 else model.removeFromParent();
             }
             models.delete(id);
-        }
+        });
     };
     const itemModel = (type: number): THREE.Object3D => { const model = items.get(type)?.clone(true) ?? new THREE.Group(); configureGroundPickupLayer(model); model.position.y = type === 5 ? 0.1 : 0.048; animateItem(type, model); scene.add(model); return model; };
     const createBuilding = (building: ClientState["buildings"] extends Map<string, infer B> ? B : never): THREE.Object3D => {
@@ -68,7 +68,7 @@ export const createLiveWorld = (scene: THREE.Scene, tankTemplate: THREE.Object3D
     };
     const updateDefenses = (state: ClientState, dt: number, view?: DefenseView): void => {
         removeMissing(defenses, state.defenses);
-        for (const [id, defense] of state.defenses) {
+        state.defenses.forEach((defense, id) => {
             let deployment = deployments.get(id);
             if (!deployment) {
                 deployment = createDeployedDefense(defense.type, turret, items.get(defense.type), hydrated);
@@ -82,7 +82,7 @@ export const createLiveWorld = (scene: THREE.Scene, tankTemplate: THREE.Object3D
             deployment.setVisibility(allowed, inDefenseView(position, view));
             const shotHeading = firingHeadings.get(id);
             if (allowed) deployment.update(dt, shotHeading ?? defense.orientation, shotHeading !== undefined);
-        }
+        });
         firingHeadings.clear();
         hydrated = true;
     };
@@ -97,13 +97,29 @@ export const createLiveWorld = (scene: THREE.Scene, tankTemplate: THREE.Object3D
         }, update(state: ClientState, dt: number, view?: DefenseView): void {
             updatePlayers(state, dt);
             removeMissing(buildings, state.buildings);
-            for (const [id, building] of state.buildings) if (!buildings.has(id)) { const model = createBuilding(building); model.userData.renderTileX = building.tileX; model.userData.renderTileY = building.tileY; register?.(model); buildings.set(id, model); }
+            // Map.forEach avoids allocating an [id, value] pair for every building.
+            state.buildings.forEach((building, id) => {
+                if (buildings.has(id)) return;
+                const model = createBuilding(building);
+                model.userData.renderTileX = building.tileX;
+                model.userData.renderTileY = building.tileY;
+                register?.(model);
+                buildings.set(id, model);
+            });
             updateHazards(state);
             updateDefenses(state, dt, view);
             // The 3D arrow pad is centred on the middle tile of the dispatch row,
             // matching demo cargo; legacy sprite offsets sit off-centre on this model.
             const outputIds = new Set<string>();
-            for (const [id, building] of state.buildings) { if (building.type < 100 || building.type > 112) continue; const type = building.type - 100, stock = state.factoryStock.get(building.cityId)?.get(type) ?? 0; if (stock <= 0) continue; outputIds.add(id); let model = outputs.get(id); if (!model) { model = itemModel(type); outputs.set(id, model); } model.position.set(building.tileX - 256 + 1.5, type === 5 ? 0.1 : 0.048, building.tileY - 256 + 2.5); }
+            state.buildings.forEach((building, id) => {
+                if (building.type < 100 || building.type > 112) return;
+                const type = building.type - 100;
+                if ((state.factoryStock.get(building.cityId)?.get(type) ?? 0) <= 0) return;
+                outputIds.add(id);
+                let model = outputs.get(id);
+                if (!model) { model = itemModel(type); outputs.set(id, model); }
+                model.position.set(building.tileX - 256 + 1.5, type === 5 ? 0.1 : 0.048, building.tileY - 256 + 2.5);
+            });
             removeMissing(outputs, outputIds);
         }
     };

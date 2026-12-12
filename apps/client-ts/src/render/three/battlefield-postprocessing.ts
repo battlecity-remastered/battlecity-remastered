@@ -8,6 +8,10 @@ import { createHeatOutputPass } from "./heat-pass.js";
 import { createLightVariantWarmup } from "./light-variant-warmup.js";
 import { MultisampleScenePass } from "./multisample-scene-pass.js";
 import { configurePostprocessTargets } from "./postprocess-targets.js";
+import { reuseColourVisibility } from "./ao-visibility.js";
+import { separateNormalVariants } from "./ao-normal-variants.js";
+import { combineAOOutput } from "./ao-composite.js";
+import { enableAOHistory } from "./ao-history.js";
 import { specialiseOrthographicAO } from "./orthographic-ao.js";
 import type { createTerrain } from "./terrain.js";
 
@@ -26,12 +30,16 @@ export const createBattlefieldPostprocessing = (renderer: THREE.WebGLRenderer, s
     ambientOcclusion.updateGtaoMaterial({ radius: 0.48, thickness: 0.35, distanceExponent: 2, distanceFallOff: 1, scale: 1 });
     ambientOcclusion.blendIntensity = 0.72;
     ambientOcclusion.updatePdMaterial({ radius: 2 });
-    specialiseOrthographicAO(ambientOcclusion);
+    specialiseOrthographicAO(ambientOcclusion, renderer.extensions.has("EXT_color_buffer_float"));
+    reuseColourVisibility(ambientOcclusion, renderer);
+    combineAOOutput(ambientOcclusion);
+    separateNormalVariants(ambientOcclusion);
     composer.addPass(ambientOcclusion);
     const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.30, 0.18, 0.72);
     configurePostprocessTargets(ambientOcclusion, bloom);
+    const invalidateAO = enableAOHistory(ambientOcclusion, camera);
     composer.addPass(bloom);
-    const heatPass = createHeatOutputPass();
+    const heatPass = createHeatOutputPass(bloom);
     composer.addPass(heatPass);
     const lightWarmup = createLightVariantWarmup(renderer, scene, camera, ambientOcclusion.normalMaterial);
     const resize = (): void => {
@@ -46,5 +54,8 @@ export const createBattlefieldPostprocessing = (renderer: THREE.WebGLRenderer, s
         sun.shadow.camera.right = sun.shadow.camera.top = shadowRadius;
         sun.shadow.camera.updateProjectionMatrix();
     };
-    return { composer, heatPass, resize, ambientOcclusion, lightWarmup };
+    const resetCaches = () => { terrain.invalidateGround(); invalidateAO?.(); };
+    renderer.domElement.addEventListener("webglcontextrestored", resetCaches);
+    const detachCaches = () => renderer.domElement.removeEventListener("webglcontextrestored", resetCaches);
+    return { detachCaches, composer, heatPass, resize, ambientOcclusion, lightWarmup, invalidateAO };
 };

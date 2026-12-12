@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { MultisampleScenePass } from "./multisample-scene-pass.js";
 export const prepareScreenScene = async (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
     const target = renderer.getRenderTarget();
     try { renderer.setRenderTarget(null); await renderer.compileAsync(scene, camera); }
@@ -19,6 +20,8 @@ export const prepareRenderPasses = async (
         scene.traverse(object => { if (object instanceof THREE.Mesh) { materials.set(object, object.material); object.material = normalMaterial; } });
         renderer.setRenderTarget(target);
         await renderer.compileAsync(scene, camera);
+        const colour = composer.passes?.[0];
+        if (colour instanceof MultisampleScenePass) await colour.prepareDepth(renderer);
     } finally {
         for (const [object, material] of materials) object.material = material;
         renderer.setRenderTarget(previous); target.dispose();

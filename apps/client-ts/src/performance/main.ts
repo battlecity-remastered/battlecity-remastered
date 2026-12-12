@@ -155,6 +155,18 @@ const graphStats = (): Record<string, number> => {
     stats.materials = materials.size; return stats;
 };
 const bench = {
+    async shadows(cropped = true) {
+        const { shadowReplay } = await import("./shadow-replay.js");
+        for (let frame = 0; frame < 60; frame++) step(frame);
+        return shadowReplay(renderer, scene, composer, cropped, realNow, frame => {
+            simulationMs = (frame + 61) * 1000 / 60;
+            state.local.x = 31 * 48 + Math.min(20, Math.max(0, frame - 39)) * 3;
+            state.local.y = 29 * 48;
+            if (frame === 72) battlefield.previewRemove(26, 31);
+            framePassStats = {};
+            battlefield.render(state);
+        });
+    },
     ready: true, done: false, error: "", preparationMs: 0, result: {} as Record<string, unknown>,
     async run(frames = 720, warmup = 120): Promise<void> {
         rows.length = 0;

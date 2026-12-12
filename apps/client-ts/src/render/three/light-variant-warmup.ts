@@ -1,3 +1,5 @@
+import { visitLightSources } from "./building-transforms.js";
+import { MIN_LIGHT_CAPACITY, RESERVED_LIGHT_DECAY } from "./reserved-light-groups.js";
 import * as THREE from "three";
 import { createShaderWarmupScene } from "./shader-warmup-scene.js";
 
@@ -35,7 +37,7 @@ export const createLightVariantWarmup = (renderer: THREE.WebGLRenderer, scene: T
             lights.length = 0;
             camera.updateWorldMatrix(true, false);
             frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-            scene.traverseVisible(object => {
+            visitLightSources(scene, object => {
                 if (!(object instanceof THREE.PointLight) || reserveLights.has(object) || !object.layers.test(camera.layers)) return;
                 object.updateWorldMatrix(true, false);
                 influence.center.setFromMatrixPosition(object.matrixWorld); influence.radius = object.distance;
@@ -44,12 +46,15 @@ export const createLightVariantWarmup = (renderer: THREE.WebGLRenderer, scene: T
             });
             // Zero-contribution slots absorb normal AI/orb arrivals without any
             // permutation change. This is capacity, never a limit on real lights.
-            const capacity = Math.max(committed, 2 ** Math.ceil(Math.log2(Math.max(16, lights.length))));
+            const capacity = Math.max(committed, 2 ** Math.ceil(Math.log2(Math.max(MIN_LIGHT_CAPACITY, lights.length))));
             const required = capacity - lights.length;
+            // Keep padding together at the end to maximise fully reserved groups.
+            // Mixed groups remain correct even when Three reorders lights.
+            if (required > 0 && scene.children.at(-1) !== reserved) scene.add(reserved);
             while (reserved.children.length > required) reserved.children[reserved.children.length - 1]!.removeFromParent();
             while (reserved.children.length < required) {
                 const index = reserved.children.length;
-                const light = reservePool[index] ??= new THREE.PointLight(0, 0, .01); light.position.set(-100000, 100000, -100000);
+                const light = reservePool[index] ??= new THREE.PointLight(0, 0, .01, RESERVED_LIGHT_DECAY); light.position.set(-100000, 100000, -100000);
                 reserveLights.add(light); reserved.add(light);
             }
             for (const light of reserved.children) lights.push(light as THREE.PointLight);

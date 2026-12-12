@@ -1,11 +1,34 @@
 import type { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
-import { OrthographicCamera } from "three";
+import { OrthographicCamera, RedFormat } from "three";
+
+function useScalarOcclusion(ao: GTAOPass): void {
+    // GTAO writes the same half-float to RGB. Expand it at the denoiser's
+    // two reads, keeping the filtered output and blending path unchanged.
+    const filter = ao.pdMaterial.fragmentShader;
+    const scalarReads = ["vec3 center = texel.rgb;", "vec3 neighborColor = sampleTexel.rgb;", "vec3 denoised = texel.rgb;"];
+    if (scalarReads.every(read => filter.includes(read))) {
+        ao.gtaoRenderTarget.texture.format = RedFormat;
+        ao.pdMaterial.fragmentShader = filter.replaceAll("texel.rgb", "texel.rrr").replace("sampleTexel.rgb", "sampleTexel.rrr");
+    }
+}
+
+// Under diagonal orthographic projection, unprojecting the two samples
+// returns the original positive and negative XY offsets. Keep Three's UVs
+// and Z reconstruction, including its reversed-depth convention.
+function simplifyViewDeltas(source: string): string {
+    const delta = "viewDelta = sampleSceneViewPos - viewPos;";
+    if (source.split(delta).length !== 3) return source;
+    return source.replace(delta, "viewDelta = vec3(sampleViewOffset.xy, sampleSceneViewPos.z - viewPos.z);")
+        .replace(delta, "viewDelta = vec3(-sampleViewOffset.xy, sampleSceneViewPos.z - viewPos.z);");
+}
 
 // The gameplay camera has a diagonal orthographic projection. Preserve the
 // original perspective path; omit zero matrix products and homogeneous divide
 // only for the orthographic path, including all original depth samples.
-export const specialiseOrthographicAO = (ao: GTAOPass): void => {
+export const specialiseOrthographicAO = (ao: GTAOPass, supportsR16F: boolean): void => {
     if (!(ao.camera instanceof OrthographicCamera)) return;
+    if (supportsR16F) useScalarOcclusion(ao);
+    ao.gtaoMaterial.fragmentShader = simplifyViewDeltas(ao.gtaoMaterial.fragmentShader);
     for (const material of [ao.gtaoMaterial, ao.pdMaterial]) {
         material.fragmentShader = material.fragmentShader.replace(
             "vec4 viewSpacePosition = cameraProjectionMatrixInverse * clipSpacePosition;\n\t\t\treturn viewSpacePosition.xyz / viewSpacePosition.w;",

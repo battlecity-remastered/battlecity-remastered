@@ -49,14 +49,45 @@ test("AO projects depth samples with the diagonal matrix on the gameplay camera"
     const perspective = new GTAOPass(scene, new THREE.PerspectiveCamera());
     try {
         const original = perspective.gtaoMaterial.fragmentShader;
-        specialiseOrthographicAO(ortho);
-        specialiseOrthographicAO(perspective);
+        specialiseOrthographicAO(ortho, true);
+        specialiseOrthographicAO(perspective, true);
         assert.match(ortho.gtaoMaterial.fragmentShader, /sampleViewPos\.xy \* projectionScale/);
         assert.doesNotMatch(ortho.gtaoMaterial.fragmentShader, /sampleClipPos\.xy \/ sampleClipPos\.w/);
         assert.equal(perspective.gtaoMaterial.fragmentShader, original);
         assert.equal(ortho.gtaoMaterial.defines.SAMPLES, perspective.gtaoMaterial.defines.SAMPLES);
+        assert.match(ortho.gtaoMaterial.fragmentShader, /viewDelta = vec3\(sampleViewOffset\.xy,/);
+        assert.match(ortho.gtaoMaterial.fragmentShader, /viewDelta = vec3\(-sampleViewOffset\.xy,/);
+        assert.doesNotMatch(ortho.gtaoMaterial.fragmentShader, /sampleSceneViewPos - viewPos/);
+        assert.equal(ortho.gtaoRenderTarget.texture.format, THREE.RedFormat);
+        assert.equal(ortho.gtaoRenderTarget.texture.type, THREE.HalfFloatType);
+        assert.equal(ortho.pdRenderTarget.texture.format, THREE.RGBAFormat);
+        assert.equal(perspective.gtaoRenderTarget.texture.format, THREE.RGBAFormat);
+        assert.equal(ortho.pdMaterial.fragmentShader.match(/(?:texel|sampleTexel)\.rrr/g)?.length, 3);
+        assert.doesNotMatch(ortho.pdMaterial.fragmentShader, /(?:texel|sampleTexel)\.rgb/);
     } finally {
         ortho.dispose();
         perspective.dispose();
     }
+});
+
+test("unrecognised AO shader layouts retain full colour storage and both native horizon calculations", () => {
+    const ao = new GTAOPass(new THREE.Scene(), new THREE.OrthographicCamera());
+    try {
+        ao.pdMaterial.fragmentShader = ao.pdMaterial.fragmentShader.replace("sampleTexel.rgb", "sampleTexel.xyz");
+        ao.gtaoMaterial.fragmentShader = ao.gtaoMaterial.fragmentShader.replace("vec3 viewDelta =", "vec3 viewDelta=");
+        specialiseOrthographicAO(ao, true);
+        assert.equal(ao.gtaoRenderTarget.texture.format, THREE.RGBAFormat);
+        assert.doesNotMatch(ao.pdMaterial.fragmentShader, /\.rrr/);
+        assert.equal(ao.gtaoMaterial.fragmentShader.match(/sampleSceneViewPos - viewPos/g)?.length, 2);
+    } finally { ao.dispose(); }
+});
+
+test("AO retains its RGBA intermediate when single-channel float rendering is unavailable", () => {
+    const ao = new GTAOPass(new THREE.Scene(), new THREE.OrthographicCamera());
+    try {
+        specialiseOrthographicAO(ao, false);
+        assert.equal(ao.gtaoRenderTarget.texture.format, THREE.RGBAFormat);
+        assert.match(ao.pdMaterial.fragmentShader, /sampleTexel\.rgb/);
+        assert.match(ao.gtaoMaterial.fragmentShader, /viewDelta = vec3\(sampleViewOffset\.xy,/);
+    } finally { ao.dispose(); }
 });

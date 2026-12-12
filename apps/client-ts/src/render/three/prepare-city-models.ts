@@ -24,6 +24,11 @@ const addInstancedShadowSamples = (
         const sample = new THREE.InstancedMesh(object.geometry, materialForSide(side), 1);
         sample.castShadow = true;
         sample.frustumCulled = false;
+        // Three reuses one depth material across casters. A side change alone
+        // does not trigger a program lookup between consecutive instanced draws.
+        sample.onBeforeShadow = (_renderer, _scene, _camera, _shadowCamera, _geometry, depth) => {
+            depth.needsUpdate = true;
+        };
         samples.set(side, sample);
         warm.add(sample);
     });
