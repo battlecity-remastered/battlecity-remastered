@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: buildings arriving together build one batch with their final world transforms
+ok 1 - buildings arriving together build one batch with their final world transforms
+  ---
+  duration_ms: 6.016367
+  type: 'test'
+  ...
+# Subtest: removal before deferred rebuild retains originals and never resurrects a removed batch
+ok 2 - removal before deferred rebuild retains originals and never resurrects a removed batch
+  ---
+  duration_ms: 0.878785
+  type: 'test'
+  ...
+# Subtest: a static batch merges each source once using its final transform
+ok 3 - a static batch merges each source once using its final transform
+  ---
+  duration_ms: 7.601744
+  type: 'test'
+  ...
+# Subtest: unchanged building parts keep their GPU buffers while exact animated transforms update
+ok 4 - unchanged building parts keep their GPU buffers while exact animated transforms update
+  ---
+  duration_ms: 1.151663
+  type: 'test'
+  ...
+# Subtest: hidden and removed building ancestors vanish from batches and can reappear
+ok 5 - hidden and removed building ancestors vanish from batches and can reappear
+  ---
+  duration_ms: 0.694659
+  type: 'test'
+  ...
+# Subtest: new live buildings share batches and demolition restores the remaining original mesh
+ok 6 - new live buildings share batches and demolition restores the remaining original mesh
+  ---
+  duration_ms: 0.715003
+  type: 'test'
+  ...
+# Subtest: one prepared scene transform matches independent world updates for nested animated parts
+ok 7 - one prepared scene transform matches independent world updates for nested animated parts
+  ---
+  duration_ms: 0.659086
+  type: 'test'
+  ...
+# Subtest: the render list preserves order, ownership and shadow-only batches and restores on failure
+ok 8 - the render list preserves order, ownership and shadow-only batches and restores on failure
+  ---
+  duration_ms: 2.768169
+  type: 'test'
+  ...
+# Subtest: frozen matrix updates visit animated branches once even offscreen and resume full traversal after thaw
+ok 9 - frozen matrix updates visit animated branches once even offscreen and resume full traversal after thaw
+  ---
+  duration_ms: 0.725504
+  type: 'test'
+  ...
+# Subtest: point-light collection skips light-free buildings and respects visibility and thaw
+ok 10 - point-light collection skips light-free buildings and respects visibility and thaw
+  ---
+  duration_ms: 1.197144
+  type: 'test'
+  ...
+# Subtest: a factory plume keeps its building in the list when the walls miss both views
+ok 11 - a factory plume keeps its building in the list when the walls miss both views
+  ---
+  duration_ms: 0.714091
+  type: 'test'
+  ...
+# Subtest: frozen buildings skip only passes outside both views and recover on failure
+ok 12 - frozen buildings skip only passes outside both views and recover on failure
+  ---
+  duration_ms: 0.579259
+  type: 'test'
+  ...
+# Subtest: moving subassemblies can enter either view outside the static bounds
+ok 13 - moving subassemblies can enter either view outside the static bounds
+  ---
+  duration_ms: 0.506414
+  type: 'test'
+  ...
+# Subtest: lights, uncullable objects, thawed or unregistered roots stay live
+ok 14 - lights, uncullable objects, thawed or unregistered roots stay live
+  ---
+  duration_ms: 0.679743
+  type: 'test'
+  ...
+# Subtest: a hidden batch source remains covered after its batch dissolves
+ok 15 - a hidden batch source remains covered after its batch dissolves
+  ---
+  duration_ms: 0.825099
+  type: 'test'
+  ...
+# Subtest: AI light arrival prepares variants asynchronously while retaining the old light count
+ok 16 - AI light arrival prepares variants asynchronously while retaining the old light count
+  ---
+  duration_ms: 6.321043
+  type: 'test'
+  ...
+# Subtest: shadow preparation matches native depth packing and excludes world fog
+ok 17 - shadow preparation matches native depth packing and excludes world fog
+  ---
+  duration_ms: 1.119591
+  type: 'test'
+  ...
+# Subtest: finite off-screen light volumes are culled and restored when the camera turns
+ok 18 - finite off-screen light volumes are culled and restored when the camera turns
+  ---
+  duration_ms: 0.766009
+  type: 'test'
+  ...
+# Subtest: mixed geometry batches retain original vertex coordinates and articulated world transforms
+ok 19 - mixed geometry batches retain original vertex coordinates and articulated world transforms
+  ---
+  duration_ms: 11.092523
+  type: 'test'
+  ...
+# Subtest: building materials share only matching static finishes and retain shader variants
+ok 20 - building materials share only matching static finishes and retain shader variants
+  ---
+  duration_ms: 1.816815
+  type: 'test'
+  ...
+# Subtest: terrain culling preserves offscreen shadow casters and skips immutable matrix work
+ok 21 - terrain culling preserves offscreen shadow casters and skips immutable matrix work
+  ---
+  duration_ms: 1.099952
+  type: 'test'
+  ...
+# Subtest: frame statistics include tail latency and use a stable nearest-rank percentile
+ok 22 - frame statistics include tail latency and use a stable nearest-rank percentile
+  ---
+  duration_ms: 0.250125
+  type: 'test'
+  ...
+# Subtest: static building transforms retain animation descendants and thaw for destruction
+ok 23 - static building transforms retain animation descendants and thaw for destruction
+  ---
+  duration_ms: 0.336983
+  type: 'test'
+  ...
+# Subtest: failed shader preparation restores every original material and render target
+ok 24 - failed shader preparation restores every original material and render target
+  ---
+  duration_ms: 0.760487
+  type: 'test'
+  ...
+# Subtest: loading reflects shaders even when the loading camera never drew them
+ok 25 - loading reflects shaders even when the loading camera never drew them
+  ---
+  duration_ms: 0.431807
+  type: 'test'
+  ...
+# Subtest: static mixed geometry keeps local shading coordinates, world positions and lifecycle visibility
+ok 26 - static mixed geometry keeps local shading coordinates, world positions and lifecycle visibility
+  ---
+  duration_ms: 6.247667
+  type: 'test'
+  ...
+# Subtest: live performance replay presents moving projectiles and impacts through production network events
+ok 27 - live performance replay presents moving projectiles and impacts through production network events
+  ---
+  duration_ms: 4.078449
+  type: 'test'
+  ...
+# Subtest: sun culling keeps offscreen casters reaching the floor and rejects shadows moving away
+ok 28 - sun culling keeps offscreen casters reaching the floor and rejects shadows moving away
+  ---
+  duration_ms: 0.929186
+  type: 'test'
+  ...
+# Subtest: shadow culling restores Three's test on failure and refreshes for a new view
+ok 29 - shadow culling restores Three's test on failure and refreshes for a new view
+  ---
+  duration_ms: 0.59282
+  type: 'test'
+  ...
+# Subtest: a refreshed sun frustum retains casters along rays to the tilted camera edges
+ok 30 - a refreshed sun frustum retains casters along rays to the tilted camera edges
+  ---
+  duration_ms: 0.775295
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 943.731986

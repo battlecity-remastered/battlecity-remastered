@@ -4,6 +4,40 @@ Read [REPORT.md](REPORT.md) for conclusions and [EXPERIMENTS.md](EXPERIMENTS.md)
 
 The subsequent cycle is recorded separately in [FOLLOWUP-2026-10-04.md](FOLLOWUP-2026-10-04.md). Use fresh labels for its visual suite (`node scripts/performance/run-followup-validation.mjs my-new-label`) and larger city-arrival diagnostic (`PERF_TRANSITION=city node scripts/performance/run.mjs my-new-label live 360`). Loading preparation now has a separate real-wall-clock `preparationMs` field; the older `cityPrepareMs` diagnostic uses the replay's frozen simulation clock and is not a valid loading timer.
 
+The [Blida follow-up](BLIDA-2026-12-11.md) measures building depth and ambient occlusion visibility work during city entry.
+
+The [building redesign](BUILDING-ART-2026-12-11.md) compares eight replacement models on the same route and records the lighting and shadow experiments.
+
+The [shadow and ambient occlusion follow-up](SHADOW-RECEIVERS-2026-12-11.md) measures draw calls, matched combat frames and image differences with the rebuilt models.
+
+The [terrain and AO history follow-up](TERRAIN-AND-AO-2026-12-11.md) measures rolling terrain updates and one-frame occlusion reuse.
+
+The [building visibility profile](BUILDING-VISIBILITY-2026-12-11.md) measures CPU time spent visiting offscreen building nodes during combat.
+
+The [point-light profile](POINT-LIGHTS-2026-12-11.md) measures the cost of unused light slots in the Blida combat replay.
+
+The [fixed-state shadow replay](STATIC-SHADOWS-2026-12-12.md) compares native shadows with full and cropped static depth copies.
+
+The [building render list](BUILDING-RENDER-LIST-2026-12-12.md) measures the cost of passing the complete simulation hierarchy to Three.js.
+
+The [building instancing comparison](STRUCTURE-INSTANCES-2026-12-12.md) measures combining compatible spatial cells across the camera and shadow passes.
+
+The [overdraw measurements](OVERDRAW-2026-12-12.md) compare depth priming for large meshes, all solid building parts and stone bases.
+
+The [surface finish experiments](SURFACE-FINISH-2026-12-12.md) compare procedural noise with precomputed GPU textures and vector arithmetic.
+
+The [full-screen post-processing comparison](POSTPROCESSING-2026-12-12.md) measures combining AO and bloom with existing scene and output draws.
+
+The [vehicle lamp geometry comparison](LAMP-GEOMETRY-2026-12-12.md) checks model dimensions, triangle savings and visual fidelity across 16 headings.
+
+The [CPU frame-time investigation](CPU-SPIKES-2026-12-12.md) measures shader-program lookups, duplicate draws and slow combat frames.
+
+The [allocation profile](ALLOCATIONS-2026-12-12.md) measures temporary JavaScript objects and garbage collection pauses on the same route.
+
+The [shader parameter investigation](PROGRAM-SELECTION-2026-12-12.md) tracks repeated program lookups in building, shadow and ambient occlusion passes.
+
+The [renderer scheduling investigation](RENDERER-WAITS-2026-12-12.md) uses Linux run queue counters to distinguish CPU contention from time blocked inside the browser.
+
 The December follow-up measures bot routing and projectile sweeps on the server using the shipped terrain and AI city layouts. [Server combat benchmark and checks](SERVER-COMBAT-2026-12-02.md)
 
 The renderer follow-up measures the dry-ground and orthographic AO changes on the same Intel GPU and records the removal of duplicate bot-tick snapshots. [Renderer benchmark and visual checks](RENDERER-2026-12-02.md)

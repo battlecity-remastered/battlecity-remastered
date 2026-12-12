@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: collision snapshots survive replay, same-size replacements and in-place moves
+ok 1 - collision snapshots survive replay, same-size replacements and in-place moves
+  ---
+  duration_ms: 4.854766
+  type: 'test'
+  ...
+# Subtest: radar reuses local and full markers and independently removes matching IDs
+ok 2 - radar reuses local and full markers and independently removes matching IDs
+  ---
+  duration_ms: 2.885064
+  type: 'test'
+  ...
+# Subtest: hidden lobby processes status but defers finance reads until shown
+ok 3 - hidden lobby processes status but defers finance reads until shown
+  ---
+  duration_ms: 4.645557
+  type: 'test'
+  ...
+# Subtest: buildLobbyLines reflects assignment/deny/release state
+ok 4 - buildLobbyLines reflects assignment/deny/release state
+  ---
+  duration_ms: 0.553249
+  type: 'test'
+  ...
+# Subtest: applyLobbyAction cycles view and city filter
+ok 5 - applyLobbyAction cycles view and city filter
+  ---
+  duration_ms: 0.592734
+  type: 'test'
+  ...
+# Subtest: buildLobbyLines scores view shows player leaderboard entries
+ok 6 - buildLobbyLines scores view shows player leaderboard entries
+  ---
+  duration_ms: 0.55899
+  type: 'test'
+  ...
+# Subtest: panel fixed coordinate contract is locked
+ok 7 - panel fixed coordinate contract is locked
+  ---
+  duration_ms: 0.462025
+  type: 'test'
+  ...
+# Subtest: health mask formula uses bottom-up visibility
+ok 8 - health mask formula uses bottom-up visibility
+  ---
+  duration_ms: 0.320923
+  type: 'test'
+  ...
+# Subtest: radar projection uses local-relative formula and clipping
+ok 9 - radar projection uses local-relative formula and clipping
+  ---
+  duration_ms: 0.304922
+  type: 'test'
+  ...
+# Subtest: inventory slot matrix and home-arrow frame quantization are stable
+ok 10 - inventory slot matrix and home-arrow frame quantization are stable
+  ---
+  duration_ms: 0.479106
+  type: 'test'
+  ...
+# Subtest: a live tower faces the fired round on its first frame, even if the round already resolved
+ok 11 - a live tower faces the fired round on its first frame, even if the round already resolved
+  ---
+  duration_ms: 7.515577
+  type: 'test'
+  ...
+# Subtest: a culled tower maintains the exact firing pose for its first shadow, camera frame, and destruction
+ok 12 - a culled tower maintains the exact firing pose for its first shadow, camera frame, and destruction
+  ---
+  duration_ms: 3.610174
+  type: 'test'
+  ...
+# Subtest: a sleeper unfolds on a gameplay reveal and keeps that progress across camera culling
+ok 13 - a sleeper unfolds on a gameplay reveal and keeps that progress across camera culling
+  ---
+  duration_ms: 1.589537
+  type: 'test'
+  ...
+# Subtest: the culling sphere encloses the shipped wall, turret, sleeper and plasma models across all headings
+ok 14 - the culling sphere encloses the shipped wall, turret, sleeper and plasma models across all headings
+  ---
+  duration_ms: 100.529191
+  type: 'test'
+  ...
+# Subtest: live entities appear, move, produce cargo and release presentation resources when removed
+ok 15 - live entities appear, move, produce cargo and release presentation resources when removed
+  ---
+  duration_ms: 2.419467
+  type: 'test'
+  ...
+# Subtest: hospital and housing are compact shared industrial models within their three-tile plot
+ok 16 - hospital and housing are compact shared industrial models within their three-tile plot
+  ---
+  duration_ms: 43.320625
+  type: 'test'
+  ...
+# Subtest: live housing joins the spatial batches and demolition restores the surviving house
+ok 17 - live housing joins the spatial batches and demolition restores the surviving house
+  ---
+  duration_ms: 9.598714
+  type: 'test'
+  ...
+# Subtest: enemy sleepers reveal at the classic range and unfold again; active enemy mines and DFG stay concealed
+ok 18 - enemy sleepers reveal at the classic range and unfold again; active enemy mines and DFG stay concealed
+  ---
+  duration_ms: 1.051352
+  type: 'test'
+  ...
+# Subtest: authoritative destruction transfers a model to collapse effects; clearing a city does not explode its buildings
+ok 19 - authoritative destruction transfers a model to collapse effects; clearing a city does not explode its buildings
+  ---
+  duration_ms: 0.663893
+  type: 'test'
+  ...
+# Subtest: radar uses tank sprite center and original command center footprint
+ok 20 - radar uses tank sprite center and original command center footprint
+  ---
+  duration_ms: 0.378433
+  type: 'test'
+  ...
+# Subtest: home bearing and tile distance stay correct in all cardinal directions
+ok 21 - home bearing and tile distance stay correct in all cardinal directions
+  ---
+  duration_ms: 0.293827
+  type: 'test'
+  ...
+# Subtest: distant home pins to the radar rim while preserving its bearing
+ok 22 - distant home pins to the radar rim while preserving its bearing
+  ---
+  duration_ms: 0.388315
+  type: 'test'
+  ...
+# Subtest: home follows the player's city and heading wraps across a full rotation
+ok 23 - home follows the player's city and heading wraps across a full rotation
+  ---
+  duration_ms: 0.245342
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2498.29622

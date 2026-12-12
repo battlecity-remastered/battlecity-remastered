@@ -1,0 +1,22 @@
+{
+  "name": "benchmark-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "scripts/performance/cdp.mjs",
+    "scripts/performance/checks.mjs",
+    "scripts/performance/profile.mjs",
+    "scripts/performance/report-followup.mjs",
+    "scripts/performance/report.mjs",
+    "scripts/performance/run-baseline.mjs",
+    "scripts/performance/run-final.mjs",
+    "scripts/performance/run-followup-validation.mjs",
+    "scripts/performance/run-gameplay-validation.mjs",
+    "scripts/performance/run-server.mjs",
+    "scripts/performance/run-shadows.mjs",
+    "scripts/performance/run.mjs",
+    "scripts/performance/source.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedMs": 763
+}

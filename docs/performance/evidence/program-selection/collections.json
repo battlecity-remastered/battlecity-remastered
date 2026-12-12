@@ -1,0 +1,238 @@
+{
+  "finalC": [
+    {
+      "name": "MinorGC",
+      "wall": 2.041,
+      "thread": 1.09
+    },
+    {
+      "name": "MinorGC",
+      "wall": 2.028,
+      "thread": 1.833
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.683,
+      "thread": 1.026
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.725,
+      "thread": 0.992
+    },
+    {
+      "name": "MajorGC",
+      "wall": 18.696,
+      "thread": 14.702
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.998,
+      "thread": 1.836
+    }
+  ],
+  "baseC": [
+    {
+      "name": "MinorGC",
+      "wall": 1.566,
+      "thread": 1.316
+    },
+    {
+      "name": "MinorGC",
+      "wall": 2.882,
+      "thread": 2.351
+    },
+    {
+      "name": "MinorGC",
+      "wall": 3.634,
+      "thread": 3.314
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.958,
+      "thread": 1.122
+    },
+    {
+      "name": "MinorGC",
+      "wall": 2.696,
+      "thread": 2.269
+    },
+    {
+      "name": "MinorGC",
+      "wall": 2.292,
+      "thread": 1.953
+    }
+  ],
+  "baseD": [
+    {
+      "name": "MinorGC",
+      "wall": 1.574,
+      "thread": 1.368
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.569,
+      "thread": 1.149
+    },
+    {
+      "name": "MinorGC",
+      "wall": 2.518,
+      "thread": 2.228
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.976,
+      "thread": 1.597
+    },
+    {
+      "name": "MajorGC",
+      "wall": 12.876,
+      "thread": 10.889
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.786,
+      "thread": 1.314
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.074,
+      "thread": 0.815
+    }
+  ],
+  "finalD": [
+    {
+      "name": "MinorGC",
+      "wall": 6.301,
+      "thread": 1.738
+    },
+    {
+      "name": "MinorGC",
+      "wall": 12.381,
+      "thread": 2.234
+    },
+    {
+      "name": "MinorGC",
+      "wall": 2.235,
+      "thread": 1.234
+    },
+    {
+      "name": "MinorGC",
+      "wall": 2.38,
+      "thread": 2.03
+    },
+    {
+      "name": "MajorGC",
+      "wall": 11.683,
+      "thread": 10.176
+    }
+  ],
+  "baseE": [
+    {
+      "name": "MinorGC",
+      "wall": 1.635,
+      "thread": 1.484
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.292,
+      "thread": 1.032
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.295,
+      "thread": 0.688
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.281,
+      "thread": 0.724
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.424,
+      "thread": 0.963
+    },
+    {
+      "name": "MajorGC",
+      "wall": 14.954,
+      "thread": 13.102
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.246,
+      "thread": 1.142
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.291,
+      "thread": 1.155
+    }
+  ],
+  "finalE": [
+    {
+      "name": "MinorGC",
+      "wall": 1.471,
+      "thread": 1.272
+    },
+    {
+      "name": "MinorGC",
+      "wall": 2.919,
+      "thread": 2.091
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.765,
+      "thread": 1.505
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.795,
+      "thread": 1.462
+    },
+    {
+      "name": "MinorGC",
+      "wall": 1.38,
+      "thread": 1.132
+    },
+    {
+      "name": "MinorGC",
+      "wall": 3.397,
+      "thread": 1.305
+    }
+  ],
+  "finalF": [
+    {
+      "name": "MinorGC",
+      "wall": 2.544,
+      "thread": 1.944
+    },
+    {
+      "name": "MinorGC",
+      "wall": 91.038,
+      "thread": 4.692
+    },
+    {
+      "name": "MinorGC",
+      "wall": 5.922,
+      "thread": 1.503
+    }
+  ],
+  "baseF": [
+    {
+      "name": "MinorGC",
+      "wall": 3.629,
+      "thread": 1.475
+    },
+    {
+      "name": "MinorGC",
+      "wall": 4.724,
+      "thread": 3.246
+    },
+    {
+      "name": "MinorGC",
+      "wall": 15.323,
+      "thread": 2.957
+    }
+  ]
+}

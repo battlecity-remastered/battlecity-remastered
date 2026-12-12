@@ -1,0 +1,44 @@
+{
+  "normal": {
+    "baseline": ".cache/post12/prev-normal.png",
+    "current": ".cache/post12/updated-normal.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "mean_absolute_channel_error": 0.007504340277777777,
+    "max_channel_error": 140,
+    "changed_pixel_fraction": 0.008642578125,
+    "pixel_fraction_above_8": 0.00023220486111111112,
+    "pixel_fraction_above_32": 2.170138888888889e-05,
+    "rmse": 0.31875794289304765
+  },
+  "close": {
+    "baseline": ".cache/post12/prev-close.png",
+    "current": ".cache/post12/updated-close.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "mean_absolute_channel_error": 0.007381727430555555,
+    "max_channel_error": 94,
+    "changed_pixel_fraction": 0.006800130208333333,
+    "pixel_fraction_above_8": 0.00024739583333333335,
+    "pixel_fraction_above_32": 2.712673611111111e-05,
+    "rmse": 0.306398183159624
+  },
+  "lava": {
+    "baseline": ".cache/post12/prev-lava.png",
+    "current": ".cache/post12/updated-lava.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "mean_absolute_channel_error": 0.001859809027777778,
+    "max_channel_error": 46,
+    "changed_pixel_fraction": 0.004371744791666667,
+    "pixel_fraction_above_8": 2.170138888888889e-05,
+    "pixel_fraction_above_32": 4.340277777777778e-06,
+    "rmse": 0.09667130616261055
+  }
+}

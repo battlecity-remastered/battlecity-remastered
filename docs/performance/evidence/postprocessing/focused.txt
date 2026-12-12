@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: AO uses one composite draw, follows resizing and restores the pass on failure
+ok 1 - AO uses one composite draw, follows resizing and restores the pass on failure
+  ---
+  duration_ms: 26.827624
+  type: 'test'
+  ...
+# Subtest: AO diagnostic views, screen output and unknown copy shaders retain the native path
+ok 2 - AO diagnostic views, screen output and unknown copy shaders retain the native path
+  ---
+  duration_ms: 3.832842
+  type: 'test'
+  ...
+# Subtest: AO history reprojects translations, never reads the active target and starts fresh on cuts
+ok 3 - AO history reprojects translations, never reads the active target and starts fresh on cuts
+  ---
+  duration_ms: 3.891086
+  type: 'test'
+  ...
+# Subtest: AO history keeps the original pass on unsupported shader layouts
+ok 4 - AO history keeps the original pass on unsupported shader layouts
+  ---
+  duration_ms: 1.394209
+  type: 'test'
+  ...
+# Subtest: AO hides only drawn points and lines without walking the scene
+ok 5 - AO hides only drawn points and lines without walking the scene
+  ---
+  duration_ms: 3.265012
+  type: 'test'
+  ...
+# Subtest: heat samples the five-mip composite at each scene coordinate only after successful bloom
+ok 6 - heat samples the five-mip composite at each scene coordinate only after successful bloom
+  ---
+  duration_ms: 2.110498
+  type: 'test'
+  ...
+# Subtest: scene resolves directly into the 4x HDR composer buffer across frames and resize
+ok 7 - scene resolves directly into the 4x HDR composer buffer across frames and resize
+  ---
+  duration_ms: 4.372658
+  type: 'test'
+  ...
+# Subtest: AO projects depth samples with the diagonal matrix on the gameplay camera
+ok 8 - AO projects depth samples with the diagonal matrix on the gameplay camera
+  ---
+  duration_ms: 3.886302
+  type: 'test'
+  ...
+# Subtest: unrecognised AO shader layouts retain full colour storage and both native horizon calculations
+ok 9 - unrecognised AO shader layouts retain full colour storage and both native horizon calculations
+  ---
+  duration_ms: 1.854059
+  type: 'test'
+  ...
+# Subtest: AO retains its RGBA intermediate when single-channel float rendering is unavailable
+ok 10 - AO retains its RGBA intermediate when single-channel float rendering is unavailable
+  ---
+  duration_ms: 1.962624
+  type: 'test'
+  ...
+# Subtest: mixed geometry batches retain original vertex coordinates and articulated world transforms
+ok 11 - mixed geometry batches retain original vertex coordinates and articulated world transforms
+  ---
+  duration_ms: 14.406909
+  type: 'test'
+  ...
+# Subtest: building materials share only matching static finishes and retain shader variants
+ok 12 - building materials share only matching static finishes and retain shader variants
+  ---
+  duration_ms: 3.458924
+  type: 'test'
+  ...
+# Subtest: terrain culling preserves offscreen shadow casters and skips immutable matrix work
+ok 13 - terrain culling preserves offscreen shadow casters and skips immutable matrix work
+  ---
+  duration_ms: 2.281538
+  type: 'test'
+  ...
+# Subtest: frame statistics include tail latency and use a stable nearest-rank percentile
+ok 14 - frame statistics include tail latency and use a stable nearest-rank percentile
+  ---
+  duration_ms: 0.326598
+  type: 'test'
+  ...
+# Subtest: static building transforms retain animation descendants and thaw for destruction
+ok 15 - static building transforms retain animation descendants and thaw for destruction
+  ---
+  duration_ms: 1.411547
+  type: 'test'
+  ...
+# Subtest: failed shader preparation restores every original material and render target
+ok 16 - failed shader preparation restores every original material and render target
+  ---
+  duration_ms: 1.002236
+  type: 'test'
+  ...
+# Subtest: loading reflects shaders even when the loading camera never drew them
+ok 17 - loading reflects shaders even when the loading camera never drew them
+  ---
+  duration_ms: 0.446945
+  type: 'test'
+  ...
+# Subtest: static mixed geometry keeps local shading coordinates, world positions and lifecycle visibility
+ok 18 - static mixed geometry keeps local shading coordinates, world positions and lifecycle visibility
+  ---
+  duration_ms: 21.555523
+  type: 'test'
+  ...
+# Subtest: live performance replay presents moving projectiles and impacts through production network events
+ok 19 - live performance replay presents moving projectiles and impacts through production network events
+  ---
+  duration_ms: 6.134938
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1325.462425

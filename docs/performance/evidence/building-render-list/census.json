@@ -1,0 +1,20 @@
+{
+  "roots": 281,
+  "supported": 209,
+  "nodes": 5336,
+  "auto": 940,
+  "shownRoots": 86,
+  "visible": 928,
+  "Group": 147,
+  "Object3D": 382,
+  "Mesh": 302,
+  "draw": 55,
+  "Points": 66,
+  "lights": 6,
+  "Line": 30,
+  "PointLight": 1,
+  "sceneRoots": 1548,
+  "batch": 699,
+  "batchView": 67,
+  "batchShadow": 3
+}

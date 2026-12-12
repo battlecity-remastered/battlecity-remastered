@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: buildings arriving together build one batch with their final world transforms
+ok 1 - buildings arriving together build one batch with their final world transforms
+  ---
+  duration_ms: 6.026076
+  type: 'test'
+  ...
+# Subtest: removal before deferred rebuild retains originals and never resurrects a removed batch
+ok 2 - removal before deferred rebuild retains originals and never resurrects a removed batch
+  ---
+  duration_ms: 0.85897
+  type: 'test'
+  ...
+# Subtest: a static batch merges each source once using its final transform
+ok 3 - a static batch merges each source once using its final transform
+  ---
+  duration_ms: 8.738729
+  type: 'test'
+  ...
+# Subtest: unchanged building parts keep their GPU buffers while exact animated transforms update
+ok 4 - unchanged building parts keep their GPU buffers while exact animated transforms update
+  ---
+  duration_ms: 1.768889
+  type: 'test'
+  ...
+# Subtest: hidden and removed building ancestors vanish from batches and can reappear
+ok 5 - hidden and removed building ancestors vanish from batches and can reappear
+  ---
+  duration_ms: 0.928478
+  type: 'test'
+  ...
+# Subtest: new live buildings share batches and demolition restores the remaining original mesh
+ok 6 - new live buildings share batches and demolition restores the remaining original mesh
+  ---
+  duration_ms: 1.294975
+  type: 'test'
+  ...
+# Subtest: one prepared scene transform matches independent world updates for nested animated parts
+ok 7 - one prepared scene transform matches independent world updates for nested animated parts
+  ---
+  duration_ms: 1.035923
+  type: 'test'
+  ...
+# Subtest: only large solid building draws prime depth, once after shadows
+ok 8 - only large solid building draws prime depth, once after shadows
+  ---
+  duration_ms: 6.687217
+  type: 'test'
+  ...
+# Subtest: loading compiles regular and instanced depth draws with world lighting
+ok 9 - loading compiles regular and instanced depth draws with world lighting
+  ---
+  duration_ms: 0.926736
+  type: 'test'
+  ...
+# Subtest: the render list preserves order, ownership and shadow-only batches and restores on failure
+ok 10 - the render list preserves order, ownership and shadow-only batches and restores on failure
+  ---
+  duration_ms: 3.464383
+  type: 'test'
+  ...
+# Subtest: frozen matrix updates visit animated branches once even offscreen and resume full traversal after thaw
+ok 11 - frozen matrix updates visit animated branches once even offscreen and resume full traversal after thaw
+  ---
+  duration_ms: 0.721021
+  type: 'test'
+  ...
+# Subtest: point-light collection skips light-free buildings and respects visibility and thaw
+ok 12 - point-light collection skips light-free buildings and respects visibility and thaw
+  ---
+  duration_ms: 1.422977
+  type: 'test'
+  ...
+# Subtest: a factory plume keeps its building in the list when the walls miss both views
+ok 13 - a factory plume keeps its building in the list when the walls miss both views
+  ---
+  duration_ms: 1.10043
+  type: 'test'
+  ...
+# Subtest: frozen buildings skip only passes outside both views and recover on failure
+ok 14 - frozen buildings skip only passes outside both views and recover on failure
+  ---
+  duration_ms: 1.036815
+  type: 'test'
+  ...
+# Subtest: moving subassemblies can enter either view outside the static bounds
+ok 15 - moving subassemblies can enter either view outside the static bounds
+  ---
+  duration_ms: 0.784078
+  type: 'test'
+  ...
+# Subtest: lights, uncullable objects, thawed or unregistered roots stay live
+ok 16 - lights, uncullable objects, thawed or unregistered roots stay live
+  ---
+  duration_ms: 1.233425
+  type: 'test'
+  ...
+# Subtest: a hidden batch source remains covered after its batch dissolves
+ok 17 - a hidden batch source remains covered after its batch dissolves
+  ---
+  duration_ms: 1.328258
+  type: 'test'
+  ...
+# Subtest: mixed geometry batches retain original vertex coordinates and articulated world transforms
+ok 18 - mixed geometry batches retain original vertex coordinates and articulated world transforms
+  ---
+  duration_ms: 13.053837
+  type: 'test'
+  ...
+# Subtest: building materials share only matching static finishes and retain shader variants
+ok 19 - building materials share only matching static finishes and retain shader variants
+  ---
+  duration_ms: 1.822816
+  type: 'test'
+  ...
+# Subtest: terrain culling preserves offscreen shadow casters and skips immutable matrix work
+ok 20 - terrain culling preserves offscreen shadow casters and skips immutable matrix work
+  ---
+  duration_ms: 1.417138
+  type: 'test'
+  ...
+# Subtest: frame statistics include tail latency and use a stable nearest-rank percentile
+ok 21 - frame statistics include tail latency and use a stable nearest-rank percentile
+  ---
+  duration_ms: 0.26446
+  type: 'test'
+  ...
+# Subtest: static building transforms retain animation descendants and thaw for destruction
+ok 22 - static building transforms retain animation descendants and thaw for destruction
+  ---
+  duration_ms: 0.34453
+  type: 'test'
+  ...
+# Subtest: failed shader preparation restores every original material and render target
+ok 23 - failed shader preparation restores every original material and render target
+  ---
+  duration_ms: 0.843592
+  type: 'test'
+  ...
+# Subtest: loading reflects shaders even when the loading camera never drew them
+ok 24 - loading reflects shaders even when the loading camera never drew them
+  ---
+  duration_ms: 0.350674
+  type: 'test'
+  ...
+# Subtest: static mixed geometry keeps local shading coordinates, world positions and lifecycle visibility
+ok 25 - static mixed geometry keeps local shading coordinates, world positions and lifecycle visibility
+  ---
+  duration_ms: 8.842824
+  type: 'test'
+  ...
+# Subtest: live performance replay presents moving projectiles and impacts through production network events
+ok 26 - live performance replay presents moving projectiles and impacts through production network events
+  ---
+  duration_ms: 7.667368
+  type: 'test'
+  ...
+# Subtest: compatible cells compact world matrices and retain instances seen only by the sun
+ok 27 - compatible cells compact world matrices and retain instances seen only by the sun
+  ---
+  duration_ms: 1.63654
+  type: 'test'
+  ...
+# Subtest: incompatible, hidden and shadow-only cells stay independent
+ok 28 - incompatible, hidden and shadow-only cells stay independent
+  ---
+  duration_ms: 0.610787
+  type: 'test'
+  ...
+# Subtest: a failed draw restores source visibility and growing or releasing a group frees only its proxy
+ok 29 - a failed draw restores source visibility and growing or releasing a group frees only its proxy
+  ---
+  duration_ms: 1.322306
+  type: 'test'
+  ...
+# Subtest: cell dissolution restores singletons and retires cross-cell draws with and without multi-draw
+ok 30 - cell dissolution restores singletons and retires cross-cell draws with and without multi-draw
+  ---
+  duration_ms: 2.05225
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1082.569922

@@ -1,0 +1,170 @@
+{
+  "run": "illum-live-final1",
+  "frames": [
+    {
+      "at": 1797029488836,
+      "startEpoch": 1797029488798.5999,
+      "stamp": 23844.9,
+      "movement": 0.1,
+      "cpu": 37.5,
+      "interval": 49.59999990463257,
+      "x": 4176,
+      "y": 14076.060000000045,
+      "scene": 5.9,
+      "draw": 30.9,
+      "calls": 874,
+      "triangles": 800510,
+      "shots": 1,
+      "impacts": 2,
+      "bullets": 0,
+      "bots": 4,
+      "buildings": 281,
+      "pending": 2,
+      "stages": "{\"world\":0.3999999761581421,\"animation\":0.5,\"research\":1.3000000715255737,\"interface\":0.09999990463256836,\"combat\":3.3000000715255737,\"matrices\":3.5,\"batches\":1.6999999284744263,\"sceneDraw\":24.600000023841858,\"previewDraw\":0.6000000238418579}",
+      "ack": 137,
+      "svgWrites": 0,
+      "hudLayoutMs": 0
+    },
+    {
+      "at": 1797029488874,
+      "startEpoch": 1797029488838.4,
+      "stamp": 23878.2,
+      "movement": 0.1,
+      "cpu": 36.39999997615814,
+      "interval": 39.800000071525574,
+      "x": 4176,
+      "y": 14056.080000000049,
+      "scene": 7.9,
+      "draw": 27.7,
+      "calls": 923,
+      "triangles": 824371,
+      "shots": 1,
+      "impacts": 2,
+      "bullets": 0,
+      "bots": 4,
+      "buildings": 281,
+      "pending": 3,
+      "stages": "{\"world\":0.40000009536743164,\"animation\":0.5999999046325684,\"research\":1.5,\"interface\":0.10000002384185791,\"combat\":0.5,\"matrices\":3.100000023841858,\"batches\":1.7000000476837158,\"sceneDraw\":27.299999952316284,\"previewDraw\":0.3999999761581421}",
+      "ack": 137,
+      "svgWrites": 0,
+      "hudLayoutMs": 0
+    },
+    {
+      "at": 1797029489493,
+      "startEpoch": 1797029489450.0999,
+      "stamp": 24494.9,
+      "movement": 0.1,
+      "cpu": 43.5,
+      "interval": 611.6999999284744,
+      "x": 4176,
+      "y": 13996.080000000047,
+      "scene": 9.4,
+      "draw": 33.3,
+      "calls": 970,
+      "triangles": 907792,
+      "shots": 2,
+      "impacts": 4,
+      "bullets": 0,
+      "bots": 4,
+      "buildings": 281,
+      "pending": 1,
+      "stages": "{\"world\":0.3999999761581421,\"animation\":0.6000000238418579,\"research\":1.5,\"interface\":0.6000000238418579,\"combat\":1.5999999046325684,\"matrices\":3,\"batches\":1.7000000476837158,\"sceneDraw\":31.799999952316284,\"previewDraw\":1.5}",
+      "ack": 140,
+      "svgWrites": 0,
+      "hudLayoutMs": 0
+    },
+    {
+      "at": 1797029489538,
+      "startEpoch": 1797029489496.4,
+      "stamp": 24528.2,
+      "movement": 0.1,
+      "cpu": 41.799999952316284,
+      "interval": 46.300000071525574,
+      "x": 4176,
+      "y": 13976.100000000051,
+      "scene": 5,
+      "draw": 34.9,
+      "calls": 926,
+      "triangles": 888698,
+      "shots": 2,
+      "impacts": 4,
+      "bullets": 0,
+      "bots": 4,
+      "buildings": 281,
+      "pending": 2,
+      "stages": "{\"world\":0.3999999761581421,\"animation\":0.6000000238418579,\"research\":1.5,\"interface\":0.6000000238418579,\"combat\":1.5999999046325684,\"matrices\":3,\"batches\":1.7000000476837158,\"sceneDraw\":31.799999952316284,\"previewDraw\":1.5}",
+      "ack": 140,
+      "svgWrites": 0,
+      "hudLayoutMs": 0
+    }
+  ],
+  "longFrames": [
+    {
+      "name": "long-animation-frame",
+      "entryType": "long-animation-frame",
+      "startTime": 23828.600000023842,
+      "duration": 56.299999952316284,
+      "paintTime": 23884.899999976158,
+      "presentationTime": 24536,
+      "renderStart": 23846.300000071526,
+      "styleAndLayoutStart": 23883.899999976158,
+      "firstUIEventTimestamp": 0,
+      "blockingDuration": 0,
+      "scripts": [
+        {}
+      ]
+    },
+    {
+      "name": "long-animation-frame",
+      "entryType": "long-animation-frame",
+      "startTime": 23924.100000023842,
+      "duration": 618.2999999523163,
+      "paintTime": 24542.399999976158,
+      "presentationTime": 24636,
+      "renderStart": 24497.899999976158,
+      "styleAndLayoutStart": 24541.5,
+      "firstUIEventTimestamp": 0,
+      "blockingDuration": 0,
+      "scripts": [
+        {}
+      ]
+    }
+  ],
+  "serverTicks": [
+    {
+      "at": 1797029488864,
+      "ms": 1.241174000002502,
+      "interval": 102
+    },
+    {
+      "at": 1797029488965,
+      "ms": 1.6162420000000566,
+      "interval": 101
+    },
+    {
+      "at": 1797029489067,
+      "ms": 2.032234000002063,
+      "interval": 102
+    },
+    {
+      "at": 1797029489170,
+      "ms": 2.309573000002274,
+      "interval": 103
+    },
+    {
+      "at": 1797029489273,
+      "ms": 1.819311999999627,
+      "interval": 103
+    },
+    {
+      "at": 1797029489375,
+      "ms": 2.1039530000016384,
+      "interval": 102
+    },
+    {
+      "at": 1797029489479,
+      "ms": 11.550977999999304,
+      "interval": 104
+    }
+  ]
+}

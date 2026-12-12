@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: snapshots award and remove gold for local and remote tanks, including older servers
+ok 1 - snapshots award and remove gold for local and remote tanks, including older servers
+  ---
+  duration_ms: 5.853228
+  type: 'test'
+  ...
+# Subtest: actual recruit and mayor assets turn gold independently, preserve team optics and cloak, and restore their original finish
+ok 2 - actual recruit and mayor assets turn gold independently, preserve team optics and cloak, and restore their original finish
+  ---
+  duration_ms: 35.289446
+  type: 'test'
+  ...
+# Subtest: authenticated joins and reconnects send the server-issued token
+ok 3 - authenticated joins and reconnects send the server-issued token
+  ---
+  duration_ms: 0.661031
+  type: 'test'
+  ...
+# Subtest: pilot labels preserve names and rank, distinguish the mayor, and never reveal cloaked enemies
+ok 4 - pilot labels preserve names and rank, distinguish the mayor, and never reveal cloaked enemies
+  ---
+  duration_ms: 0.47127
+  type: 'test'
+  ...
+# Subtest: AO uses one composite draw, follows resizing and restores the pass on failure
+ok 5 - AO uses one composite draw, follows resizing and restores the pass on failure
+  ---
+  duration_ms: 11.953065
+  type: 'test'
+  ...
+# Subtest: AO diagnostic views, screen output and unknown copy shaders retain the native path
+ok 6 - AO diagnostic views, screen output and unknown copy shaders retain the native path
+  ---
+  duration_ms: 3.171127
+  type: 'test'
+  ...
+# Subtest: AO history reprojects translations, never reads the active target and starts fresh on cuts
+ok 7 - AO history reprojects translations, never reads the active target and starts fresh on cuts
+  ---
+  duration_ms: 5.478185
+  type: 'test'
+  ...
+# Subtest: AO history keeps the original pass on unsupported shader layouts
+ok 8 - AO history keeps the original pass on unsupported shader layouts
+  ---
+  duration_ms: 2.818511
+  type: 'test'
+  ...
+# Subtest: AO hides only drawn points and lines without walking the scene
+ok 9 - AO hides only drawn points and lines without walking the scene
+  ---
+  duration_ms: 4.798677
+  type: 'test'
+  ...
+# Subtest: solid building draws of any size prime depth, once after shadows
+ok 10 - solid building draws of any size prime depth, once after shadows
+  ---
+  duration_ms: 8.595144
+  type: 'test'
+  ...
+# Subtest: loading compiles regular and instanced depth draws with world lighting
+ok 11 - loading compiles regular and instanced depth draws with world lighting
+  ---
+  duration_ms: 1.610966
+  type: 'test'
+  ...
+# Subtest: city preparation shares uploads across clones, including hidden batch sources
+ok 12 - city preparation shares uploads across clones, including hidden batch sources
+  ---
+  duration_ms: 0.729197
+  type: 'test'
+  ...
+# Subtest: preparation restores the render target and shadow state if an upload fails
+ok 13 - preparation restores the render target and shadow state if an upload fails
+  ---
+  duration_ms: 3.254701
+  type: 'test'
+  ...
+# Subtest: city preparation warms instanced shadows with the battlefield light count
+ok 14 - city preparation warms instanced shadows with the battlefield light count
+  ---
+  duration_ms: 2.982637
+  type: 'test'
+  ...
+# Subtest: AI light arrival prepares variants asynchronously while retaining the old light count
+ok 15 - AI light arrival prepares variants asynchronously while retaining the old light count
+  ---
+  duration_ms: 17.036924
+  type: 'test'
+  ...
+# Subtest: shadow preparation matches native depth packing and excludes world fog
+ok 16 - shadow preparation matches native depth packing and excludes world fog
+  ---
+  duration_ms: 1.568594
+  type: 'test'
+  ...
+# Subtest: finite off-screen light volumes are culled and restored when the camera turns
+ok 17 - finite off-screen light volumes are culled and restored when the camera turns
+  ---
+  duration_ms: 1.623274
+  type: 'test'
+  ...
+# Subtest: scene resolves directly into the 4x HDR composer buffer across frames and resize
+ok 18 - scene resolves directly into the 4x HDR composer buffer across frames and resize
+  ---
+  duration_ms: 4.813037
+  type: 'test'
+  ...
+# Subtest: AO projects depth samples with the diagonal matrix on the gameplay camera
+ok 19 - AO projects depth samples with the diagonal matrix on the gameplay camera
+  ---
+  duration_ms: 3.965107
+  type: 'test'
+  ...
+# Subtest: unrecognised AO shader layouts retain full colour storage and both native horizon calculations
+ok 20 - unrecognised AO shader layouts retain full colour storage and both native horizon calculations
+  ---
+  duration_ms: 2.272691
+  type: 'test'
+  ...
+# Subtest: AO retains its RGBA intermediate when single-channel float rendering is unavailable
+ok 21 - AO retains its RGBA intermediate when single-channel float rendering is unavailable
+  ---
+  duration_ms: 2.080072
+  type: 'test'
+  ...
+# Subtest: cloak warmup covers hidden parts and restores the current state on failure
+ok 22 - cloak warmup covers hidden parts and restores the current state on failure
+  ---
+  duration_ms: 1.235796
+  type: 'test'
+  ...
+# Subtest: AO caches separate layouts, retains terrain hooks and releases both variants
+ok 23 - AO caches separate layouts, retains terrain hooks and releases both variants
+  ---
+  duration_ms: 3.61983
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1877.173328

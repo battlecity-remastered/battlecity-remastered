@@ -1,0 +1,2463 @@
+{
+  "cropped": true,
+  "framebuffer": [
+    1280,
+    720
+  ],
+  "mapSize": [
+    2048,
+    2048
+  ],
+  "samples": [
+    {
+      "frame": 0,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.5,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.923833
+    },
+    {
+      "frame": 0,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 4.5,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.938333
+    },
+    {
+      "frame": 1,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "fill",
+      "cpu": 7.800000071525574,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 3.466166
+    },
+    {
+      "frame": 1,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7999999523162842,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 1.363083
+    },
+    {
+      "frame": 2,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 5.899999976158142,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 1.570666
+    },
+    {
+      "frame": 2,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 30.799999952316284,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.729832
+    },
+    {
+      "frame": 3,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 4.699999928474426,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 2.260333
+    },
+    {
+      "frame": 3,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3.6999999284744263,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 1.050416
+    },
+    {
+      "frame": 4,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 4.899999976158142,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 1.254916
+    },
+    {
+      "frame": 4,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 3.100000023841858,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.701583
+    },
+    {
+      "frame": 5,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 4.300000071525574,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.920083
+    },
+    {
+      "frame": 5,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.299999952316284,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.874916
+    },
+    {
+      "frame": 6,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.6999999284744263,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.960916
+    },
+    {
+      "frame": 6,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 2.100000023841858,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.121083
+    },
+    {
+      "frame": 7,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.550583
+    },
+    {
+      "frame": 7,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.836583
+    },
+    {
+      "frame": 8,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.600000023841858,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 1.00325
+    },
+    {
+      "frame": 8,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.199916
+    },
+    {
+      "frame": 9,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.58425
+    },
+    {
+      "frame": 9,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.818166
+    },
+    {
+      "frame": 10,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.1999999284744263,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.994416
+    },
+    {
+      "frame": 10,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.3000000715255737,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.423
+    },
+    {
+      "frame": 11,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 2.100000023841858,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.390333
+    },
+    {
+      "frame": 11,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.83775
+    },
+    {
+      "frame": 12,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.798083
+    },
+    {
+      "frame": 12,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.2999999523162842,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.346583
+    },
+    {
+      "frame": 13,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.545666
+    },
+    {
+      "frame": 13,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.0999999046325684,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.812916
+    },
+    {
+      "frame": 14,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.100000023841858,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.978
+    },
+    {
+      "frame": 14,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.361833
+    },
+    {
+      "frame": 15,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.7000000476837158,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.451583
+    },
+    {
+      "frame": 15,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.1999999284744263,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.915166
+    },
+    {
+      "frame": 16,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.399999976158142,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 1.03675
+    },
+    {
+      "frame": 16,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.199166
+    },
+    {
+      "frame": 17,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.445083
+    },
+    {
+      "frame": 17,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.3000000715255737,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.847416
+    },
+    {
+      "frame": 18,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.5,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.987416
+    },
+    {
+      "frame": 18,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.165666
+    },
+    {
+      "frame": 19,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.538583
+    },
+    {
+      "frame": 19,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7999999523162842,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.797666
+    },
+    {
+      "frame": 20,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.9000000953674316,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 1.0395
+    },
+    {
+      "frame": 20,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.2000000476837158,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.162583
+    },
+    {
+      "frame": 21,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 117,
+      "triangles": 100870,
+      "gpu": 1.472916
+    },
+    {
+      "frame": 21,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.100000023841858,
+      "calls": 192,
+      "triangles": 174345,
+      "gpu": 0.824
+    },
+    {
+      "frame": 22,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 0.98025
+    },
+    {
+      "frame": 22,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.263333
+    },
+    {
+      "frame": 23,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.512
+    },
+    {
+      "frame": 23,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3.100000023841858,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 0.821
+    },
+    {
+      "frame": 24,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 4.300000071525574,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 1.008166
+    },
+    {
+      "frame": 24,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 2.100000023841858,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.183666
+    },
+    {
+      "frame": 25,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.411833
+    },
+    {
+      "frame": 25,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.6999999284744263,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 0.855083
+    },
+    {
+      "frame": 26,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.899999976158142,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 1.014416
+    },
+    {
+      "frame": 26,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 3.1999999284744263,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.212333
+    },
+    {
+      "frame": 27,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.544083
+    },
+    {
+      "frame": 27,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.799999952316284,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 0.924583
+    },
+    {
+      "frame": 28,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 4.699999928474426,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 1.310166
+    },
+    {
+      "frame": 28,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 3,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.414083
+    },
+    {
+      "frame": 29,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 2.799999952316284,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.491333
+    },
+    {
+      "frame": 29,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 4.699999928474426,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 1.017166
+    },
+    {
+      "frame": 30,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.4000000953674316,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 1.223166
+    },
+    {
+      "frame": 30,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 2.8000000715255737,
+      "calls": 119,
+      "triangles": 100934,
+      "gpu": 1.488
+    },
+    {
+      "frame": 31,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 2.8000000715255737,
+      "calls": 119,
+      "triangles": 100934,
+      "gpu": 1.67925
+    },
+    {
+      "frame": 31,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.700000047683716,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.828416
+    },
+    {
+      "frame": 32,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3.399999976158142,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.79725
+    },
+    {
+      "frame": 32,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.6999999284744263,
+      "calls": 119,
+      "triangles": 100934,
+      "gpu": 1.156416
+    },
+    {
+      "frame": 33,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 119,
+      "triangles": 100934,
+      "gpu": 1.3825
+    },
+    {
+      "frame": 33,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.899999976158142,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.802583
+    },
+    {
+      "frame": 34,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.100000023841858,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 1.092666
+    },
+    {
+      "frame": 34,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.2999999523162842,
+      "calls": 119,
+      "triangles": 100934,
+      "gpu": 1.172
+    },
+    {
+      "frame": 35,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 2.0999999046325684,
+      "calls": 119,
+      "triangles": 100934,
+      "gpu": 1.43875
+    },
+    {
+      "frame": 35,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.82625
+    },
+    {
+      "frame": 36,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.299999952316284,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 0.999083
+    },
+    {
+      "frame": 36,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.396
+    },
+    {
+      "frame": 37,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.548833
+    },
+    {
+      "frame": 37,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.1999999284744263,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 0.920833
+    },
+    {
+      "frame": 38,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.8000000715255737,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 1.218166
+    },
+    {
+      "frame": 38,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.7000000476837158,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.463333
+    },
+    {
+      "frame": 39,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 118,
+      "triangles": 100902,
+      "gpu": 1.6285
+    },
+    {
+      "frame": 39,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.9000000953674316,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 0.894
+    },
+    {
+      "frame": 40,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 1.115333
+    },
+    {
+      "frame": 40,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.8000000715255737,
+      "calls": 193,
+      "triangles": 174377,
+      "gpu": 0.837333
+    },
+    {
+      "frame": 41,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 2.700000047683716,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.999583
+    },
+    {
+      "frame": 41,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.899999976158142,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.8185
+    },
+    {
+      "frame": 42,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.100000023841858,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 1.05625
+    },
+    {
+      "frame": 42,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.7999999523162842,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.80175
+    },
+    {
+      "frame": 43,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 2,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.957
+    },
+    {
+      "frame": 43,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.804666
+    },
+    {
+      "frame": 44,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.980666
+    },
+    {
+      "frame": 44,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.8000000715255737,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.818083
+    },
+    {
+      "frame": 45,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 2,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.790666
+    },
+    {
+      "frame": 45,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.6999999284744263,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.813166
+    },
+    {
+      "frame": 46,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 1.13575
+    },
+    {
+      "frame": 46,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.7999999523162842,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.869666
+    },
+    {
+      "frame": 47,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 2.299999952316284,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.84325
+    },
+    {
+      "frame": 47,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.844916
+    },
+    {
+      "frame": 48,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.299999952316284,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.957
+    },
+    {
+      "frame": 48,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.899999976158142,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.832833
+    },
+    {
+      "frame": 49,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.6999999284744263,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 1.01025
+    },
+    {
+      "frame": 49,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.5,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.806
+    },
+    {
+      "frame": 50,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 1.095666
+    },
+    {
+      "frame": 50,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.7999999523162842,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.834916
+    },
+    {
+      "frame": 51,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 2.0999999046325684,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.96325
+    },
+    {
+      "frame": 51,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.808833
+    },
+    {
+      "frame": 52,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.299999952316284,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.970083
+    },
+    {
+      "frame": 52,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 2,
+      "calls": 194,
+      "triangles": 174409,
+      "gpu": 0.817666
+    },
+    {
+      "frame": 53,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.899999976158142,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.964583
+    },
+    {
+      "frame": 53,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7000000476837158,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.804666
+    },
+    {
+      "frame": 54,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.958083
+    },
+    {
+      "frame": 54,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.600000023841858,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.809166
+    },
+    {
+      "frame": 55,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 2,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.99375
+    },
+    {
+      "frame": 55,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.838583
+    },
+    {
+      "frame": 56,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.969833
+    },
+    {
+      "frame": 56,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.8000000715255737,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.82
+    },
+    {
+      "frame": 57,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 2,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 1.018083
+    },
+    {
+      "frame": 57,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.6999999284744263,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.8215
+    },
+    {
+      "frame": 58,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7000000476837158,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.959416
+    },
+    {
+      "frame": 58,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 3,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.828
+    },
+    {
+      "frame": 59,
+      "mode": "candidate",
+      "fraction": 0,
+      "status": "moving",
+      "cpu": 1.7999999523162842,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 1.00275
+    },
+    {
+      "frame": 59,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.6999999284744263,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.8215
+    },
+    {
+      "frame": 60,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7999999523162842,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 1.078416
+    },
+    {
+      "frame": 60,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "fill",
+      "cpu": 3.8000000715255737,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 1.871083
+    },
+    {
+      "frame": 61,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.2999999523162842,
+      "calls": 121,
+      "triangles": 100998,
+      "gpu": 2.093
+    },
+    {
+      "frame": 61,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.899999976158142,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.877583
+    },
+    {
+      "frame": 62,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 196,
+      "triangles": 174473,
+      "gpu": 0.999083
+    },
+    {
+      "frame": 62,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.4000000953674316,
+      "calls": 121,
+      "triangles": 100998,
+      "gpu": 1.12575
+    },
+    {
+      "frame": 63,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 122,
+      "triangles": 101030,
+      "gpu": 1.313666
+    },
+    {
+      "frame": 63,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.6999999284744263,
+      "calls": 197,
+      "triangles": 174505,
+      "gpu": 0.837583
+    },
+    {
+      "frame": 64,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.100000023841858,
+      "calls": 199,
+      "triangles": 174569,
+      "gpu": 0.984083
+    },
+    {
+      "frame": 64,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.2999999523162842,
+      "calls": 124,
+      "triangles": 101094,
+      "gpu": 1.387833
+    },
+    {
+      "frame": 65,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 124,
+      "triangles": 101094,
+      "gpu": 1.365416
+    },
+    {
+      "frame": 65,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.899999976158142,
+      "calls": 199,
+      "triangles": 174569,
+      "gpu": 0.821416
+    },
+    {
+      "frame": 66,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.200000047683716,
+      "calls": 199,
+      "triangles": 174569,
+      "gpu": 0.97375
+    },
+    {
+      "frame": 66,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 124,
+      "triangles": 101094,
+      "gpu": 1.54675
+    },
+    {
+      "frame": 67,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.5999999046325684,
+      "calls": 124,
+      "triangles": 101094,
+      "gpu": 1.383
+    },
+    {
+      "frame": 67,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3,
+      "calls": 199,
+      "triangles": 174569,
+      "gpu": 0.808
+    },
+    {
+      "frame": 68,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3.3000000715255737,
+      "calls": 199,
+      "triangles": 174569,
+      "gpu": 1.142583
+    },
+    {
+      "frame": 68,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 2.5,
+      "calls": 124,
+      "triangles": 101094,
+      "gpu": 1.3325
+    },
+    {
+      "frame": 69,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.4000000953674316,
+      "calls": 124,
+      "triangles": 101094,
+      "gpu": 1.425583
+    },
+    {
+      "frame": 69,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.100000023841858,
+      "calls": 199,
+      "triangles": 174569,
+      "gpu": 0.816916
+    },
+    {
+      "frame": 70,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.100000023841858,
+      "calls": 199,
+      "triangles": 174569,
+      "gpu": 0.982666
+    },
+    {
+      "frame": 70,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 124,
+      "triangles": 101094,
+      "gpu": 1.166166
+    },
+    {
+      "frame": 71,
+      "mode": "candidate",
+      "fraction": 0.4553563594818115,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 124,
+      "triangles": 101094,
+      "gpu": 1.590833
+    },
+    {
+      "frame": 71,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.1999999284744263,
+      "calls": 199,
+      "triangles": 174569,
+      "gpu": 0.885333
+    },
+    {
+      "frame": 72,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.399999976158142,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.93475
+    },
+    {
+      "frame": 72,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "fill",
+      "cpu": 3,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 2.520666
+    },
+    {
+      "frame": 73,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.1999999284744263,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.052833
+    },
+    {
+      "frame": 73,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7999999523162842,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.814333
+    },
+    {
+      "frame": 74,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 1.025083
+    },
+    {
+      "frame": 74,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2.200000047683716,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 1.67475
+    },
+    {
+      "frame": 75,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.0975
+    },
+    {
+      "frame": 75,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.9000000953674316,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.846416
+    },
+    {
+      "frame": 76,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 4.100000023841858,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 1.052583
+    },
+    {
+      "frame": 76,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.160333
+    },
+    {
+      "frame": 77,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.243666
+    },
+    {
+      "frame": 77,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.796833
+    },
+    {
+      "frame": 78,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3.200000047683716,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.89625
+    },
+    {
+      "frame": 78,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.353333
+    },
+    {
+      "frame": 79,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2.399999976158142,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.41175
+    },
+    {
+      "frame": 79,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.4000000953674316,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.945333
+    },
+    {
+      "frame": 80,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.6999999284744263,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 1.186833
+    },
+    {
+      "frame": 80,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2.200000047683716,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.405333
+    },
+    {
+      "frame": 81,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 4.899999976158142,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.590333
+    },
+    {
+      "frame": 81,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.0999999046325684,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.929833
+    },
+    {
+      "frame": 82,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 4.5,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 1.078916
+    },
+    {
+      "frame": 82,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2.799999952316284,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 1.743333
+    },
+    {
+      "frame": 83,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.006416
+    },
+    {
+      "frame": 83,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.884916
+    },
+    {
+      "frame": 84,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.5,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.773583
+    },
+    {
+      "frame": 84,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.6999999284744263,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.227333
+    },
+    {
+      "frame": 85,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.6999999284744263,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.499416
+    },
+    {
+      "frame": 85,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.8000000715255737,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.84575
+    },
+    {
+      "frame": 86,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3.700000047683716,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 1.114666
+    },
+    {
+      "frame": 86,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.010833
+    },
+    {
+      "frame": 87,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.899999976158142,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.01425
+    },
+    {
+      "frame": 87,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.100000023841858,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.8325
+    },
+    {
+      "frame": 88,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.899999976158142,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.965916
+    },
+    {
+      "frame": 88,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.3000000715255737,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.06925
+    },
+    {
+      "frame": 89,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2.399999976158142,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 1.915166
+    },
+    {
+      "frame": 89,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.100000023841858,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.795333
+    },
+    {
+      "frame": 90,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.799999952316284,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.78475
+    },
+    {
+      "frame": 90,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.3000000715255737,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.13525
+    },
+    {
+      "frame": 91,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.245416
+    },
+    {
+      "frame": 91,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.799999952316284,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.823583
+    },
+    {
+      "frame": 92,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.5,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 1.060333
+    },
+    {
+      "frame": 92,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2.299999952316284,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.095083
+    },
+    {
+      "frame": 93,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2.200000047683716,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.523583
+    },
+    {
+      "frame": 93,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3.399999976158142,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.82375
+    },
+    {
+      "frame": 94,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3.8000000715255737,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 1.044416
+    },
+    {
+      "frame": 94,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.09225
+    },
+    {
+      "frame": 95,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.7999999523162842,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.134333
+    },
+    {
+      "frame": 95,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.82325
+    },
+    {
+      "frame": 96,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.799999952316284,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.854583
+    },
+    {
+      "frame": 96,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 1.983083
+    },
+    {
+      "frame": 97,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.18475
+    },
+    {
+      "frame": 97,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.884666
+    },
+    {
+      "frame": 98,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.200000047683716,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 1.011583
+    },
+    {
+      "frame": 98,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2.5,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.20725
+    },
+    {
+      "frame": 99,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.20125
+    },
+    {
+      "frame": 99,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.82975
+    },
+    {
+      "frame": 100,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.0999999046325684,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.958416
+    },
+    {
+      "frame": 100,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.3000000715255737,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.01375
+    },
+    {
+      "frame": 101,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.2999999523162842,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.110166
+    },
+    {
+      "frame": 101,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.9000000953674316,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.79075
+    },
+    {
+      "frame": 102,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.0999999046325684,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.960666
+    },
+    {
+      "frame": 102,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 1.907166
+    },
+    {
+      "frame": 103,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 2.21475
+    },
+    {
+      "frame": 103,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.0999999046325684,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.806083
+    },
+    {
+      "frame": 104,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.1999999284744263,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.963583
+    },
+    {
+      "frame": 104,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 1.77325
+    },
+    {
+      "frame": 105,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 1.969166
+    },
+    {
+      "frame": 105,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.779583
+    },
+    {
+      "frame": 106,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.952333
+    },
+    {
+      "frame": 106,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 1.877416
+    },
+    {
+      "frame": 107,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.0355
+    },
+    {
+      "frame": 107,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.801666
+    },
+    {
+      "frame": 108,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7999999523162842,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.98125
+    },
+    {
+      "frame": 108,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.4000000953674316,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 1.87875
+    },
+    {
+      "frame": 109,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2.5,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.022666
+    },
+    {
+      "frame": 109,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 3.299999952316284,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.795166
+    },
+    {
+      "frame": 110,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 2.700000047683716,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.939166
+    },
+    {
+      "frame": 110,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 2,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 1.85675
+    },
+    {
+      "frame": 111,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.600000023841858,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.026833
+    },
+    {
+      "frame": 111,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.78575
+    },
+    {
+      "frame": 112,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7999999523162842,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.99075
+    },
+    {
+      "frame": 112,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.3000000715255737,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.428166
+    },
+    {
+      "frame": 113,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.399999976158142,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.14375
+    },
+    {
+      "frame": 113,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7999999523162842,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.80975
+    },
+    {
+      "frame": 114,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.94625
+    },
+    {
+      "frame": 114,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.1999999284744263,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 1.905166
+    },
+    {
+      "frame": 115,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.151583
+    },
+    {
+      "frame": 115,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7000000476837158,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.811166
+    },
+    {
+      "frame": 116,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.899999976158142,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 1.77825
+    },
+    {
+      "frame": 116,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.4000000953674316,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 2.516333
+    },
+    {
+      "frame": 117,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 21.200000047683716,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 4.060166
+    },
+    {
+      "frame": 117,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.7999999523162842,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.78175
+    },
+    {
+      "frame": 118,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.8000000715255737,
+      "calls": 197,
+      "triangles": 173245,
+      "gpu": 0.952583
+    },
+    {
+      "frame": 118,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.5,
+      "calls": 125,
+      "triangles": 100210,
+      "gpu": 1.6795
+    },
+    {
+      "frame": 119,
+      "mode": "candidate",
+      "fraction": 0.8271484375,
+      "status": "hit",
+      "cpu": 1.7999999523162842,
+      "calls": 124,
+      "triangles": 100178,
+      "gpu": 1.914833
+    },
+    {
+      "frame": 119,
+      "mode": "control",
+      "fraction": 0,
+      "status": "native",
+      "cpu": 1.6999999284744263,
+      "calls": 196,
+      "triangles": 173213,
+      "gpu": 0.7975
+    }
+  ],
+  "comparisons": [
+    {
+      "frame": 1,
+      "different": 0
+    },
+    {
+      "frame": 18,
+      "different": 0
+    },
+    {
+      "frame": 39,
+      "different": 0
+    },
+    {
+      "frame": 48,
+      "different": 0
+    },
+    {
+      "frame": 59,
+      "different": 0
+    },
+    {
+      "frame": 60,
+      "different": 0
+    },
+    {
+      "frame": 61,
+      "different": 0
+    },
+    {
+      "frame": 72,
+      "different": 0
+    },
+    {
+      "frame": 100,
+      "different": 0
+    },
+    {
+      "frame": 119,
+      "different": 0
+    }
+  ],
+  "gpu": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL 4.6)",
+  "seed": 1729,
+  "medianSaving": {
+    "cpu": 0.6000000238418579,
+    "gpu": -0.766084,
+    "calls": 72,
+    "triangles": 73035
+  }
+}

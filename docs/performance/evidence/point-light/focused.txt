@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: AI light arrival prepares variants asynchronously while retaining the old light count
+ok 1 - AI light arrival prepares variants asynchronously while retaining the old light count
+  ---
+  duration_ms: 13.112751
+  type: 'test'
+  ...
+# Subtest: shadow preparation matches native depth packing and excludes world fog
+ok 2 - shadow preparation matches native depth packing and excludes world fog
+  ---
+  duration_ms: 1.57815
+  type: 'test'
+  ...
+# Subtest: finite off-screen light volumes are culled and restored when the camera turns
+ok 3 - finite off-screen light volumes are culled and restored when the camera turns
+  ---
+  duration_ms: 1.235317
+  type: 'test'
+  ...
+# Subtest: finite-light cutoff guards only the point-light loop and retains the original shading
+ok 4 - finite-light cutoff guards only the point-light loop and retains the original shading
+  ---
+  duration_ms: 0.308537
+  type: 'test'
+  ...
+# Subtest: each group checks every decay and retains the original light and shadow indices
+ok 5 - each group checks every decay and retains the original light and shadow indices
+  ---
+  duration_ms: 0.486477
+  type: 'test'
+  ...
+# Subtest: only padding gets the reserved marker as real lights arrive and leave
+ok 6 - only padding gets the reserved marker as real lights arrive and leave
+  ---
+  duration_ms: 1.352216
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 287.446289

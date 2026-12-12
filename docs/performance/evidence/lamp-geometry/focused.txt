@@ -1,0 +1,166 @@
+TAP version 13
+# Subtest: exported command-center stays within its geometry budget
+ok 1 - exported command-center stays within its geometry budget
+  ---
+  duration_ms: 22.751596
+  type: 'test'
+  ...
+# Subtest: exported housing stays within its geometry budget
+ok 2 - exported housing stays within its geometry budget
+  ---
+  duration_ms: 7.240161
+  type: 'test'
+  ...
+# Subtest: exported research-center stays within its geometry budget
+ok 3 - exported research-center stays within its geometry budget
+  ---
+  duration_ms: 9.41338
+  type: 'test'
+  ...
+# Subtest: exported factory stays within its geometry budget
+ok 4 - exported factory stays within its geometry budget
+  ---
+  duration_ms: 6.69716
+  type: 'test'
+  ...
+# Subtest: exported weapon-factory stays within its geometry budget
+ok 5 - exported weapon-factory stays within its geometry budget
+  ---
+  duration_ms: 8.714491
+  type: 'test'
+  ...
+# Subtest: exported mine-factory stays within its geometry budget
+ok 6 - exported mine-factory stays within its geometry budget
+  ---
+  duration_ms: 11.219091
+  type: 'test'
+  ...
+# Subtest: exported rocket-factory stays within its geometry budget
+ok 7 - exported rocket-factory stays within its geometry budget
+  ---
+  duration_ms: 11.329609
+  type: 'test'
+  ...
+# Subtest: exported orb-factory stays within its geometry budget
+ok 8 - exported orb-factory stays within its geometry budget
+  ---
+  duration_ms: 8.453464
+  type: 'test'
+  ...
+# Subtest: 3D floor matches the Pixi viewport at 1024×768
+ok 9 - 3D floor matches the Pixi viewport at 1024×768
+  ---
+  duration_ms: 2.814868
+  type: 'test'
+  ...
+# Subtest: 3D floor matches the Pixi viewport at 1440×960
+ok 10 - 3D floor matches the Pixi viewport at 1440×960
+  ---
+  duration_ms: 1.121115
+  type: 'test'
+  ...
+# Subtest: 3D floor matches the Pixi viewport at 1920×1080
+ok 11 - 3D floor matches the Pixi viewport at 1920×1080
+  ---
+  duration_ms: 0.674177
+  type: 'test'
+  ...
+# Subtest: 3D floor matches the Pixi viewport at 2560×1440
+ok 12 - 3D floor matches the Pixi viewport at 2560×1440
+  ---
+  duration_ms: 0.415729
+  type: 'test'
+  ...
+# Subtest: 3D floor matches the Pixi viewport at 3440×1440
+ok 13 - 3D floor matches the Pixi viewport at 3440×1440
+  ---
+  duration_ms: 0.629446
+  type: 'test'
+  ...
+# Subtest: the camera stays over the terrain when the tank reaches any map edge
+ok 14 - the camera stays over the terrain when the tank reaches any map edge
+  ---
+  duration_ms: 1.720297
+  type: 'test'
+  ...
+# Subtest: resizing and moving the camera preserve a one-tile 48px step
+ok 15 - resizing and moving the camera preserve a one-tile 48px step
+  ---
+  duration_ms: 0.298722
+  type: 'test'
+  ...
+# Subtest: the exported tank stays inside a 48px silhouette at every legacy heading
+ok 16 - the exported tank stays inside a 48px silhouette at every legacy heading
+  ---
+  duration_ms: 47.133022
+  type: 'test'
+  ...
+# Subtest: city preparation shares uploads across clones, including hidden batch sources
+ok 17 - city preparation shares uploads across clones, including hidden batch sources
+  ---
+  duration_ms: 1.528644
+  type: 'test'
+  ...
+# Subtest: preparation restores the render target and shadow state if an upload fails
+ok 18 - preparation restores the render target and shadow state if an upload fails
+  ---
+  duration_ms: 2.992988
+  type: 'test'
+  ...
+# Subtest: city preparation warms instanced shadows with the battlefield light count
+ok 19 - city preparation warms instanced shadows with the battlefield light count
+  ---
+  duration_ms: 3.546459
+  type: 'test'
+  ...
+# Subtest: demo mayor can build housing and access unlocked construction without a socket
+ok 20 - demo mayor can build housing and access unlocked construction without a socket
+  ---
+  duration_ms: 1.357159
+  type: 'test'
+  ...
+# Subtest: demo construction and its fully unlocked menu still enforce unique city buildings
+ok 21 - demo construction and its fully unlocked menu still enforce unique city buildings
+  ---
+  duration_ms: 1.239595
+  type: 'test'
+  ...
+# Subtest: mayor appearance follows authoritative role assignment and promotion for each tank
+ok 22 - mayor appearance follows authoritative role assignment and promotion for each tank
+  ---
+  duration_ms: 0.541363
+  type: 'test'
+  ...
+# Subtest: exported mayor tank and housing preserve their legacy footprints and housing has roof-visible glazing
+ok 23 - exported mayor tank and housing preserve their legacy footprints and housing has roof-visible glazing
+  ---
+  duration_ms: 8.9394
+  type: 'test'
+  ...
+# Subtest: AI mayor appearance follows snapshot bot role without a human lobby assignment
+ok 24 - AI mayor appearance follows snapshot bot role without a human lobby assignment
+  ---
+  duration_ms: 0.202361
+  type: 'test'
+  ...
+# Subtest: tank keeps the two small amber lamps and the original model bounds
+ok 25 - tank keeps the two small amber lamps and the original model bounds
+  ---
+  duration_ms: 7.628021
+  type: 'test'
+  ...
+# Subtest: mayor-tank keeps the two small amber lamps and the original model bounds
+ok 26 - mayor-tank keeps the two small amber lamps and the original model bounds
+  ---
+  duration_ms: 5.668868
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 728.168794

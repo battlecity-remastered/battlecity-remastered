@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: frozen buildings skip only passes outside both views and recover on failure
+ok 1 - frozen buildings skip only passes outside both views and recover on failure
+  ---
+  duration_ms: 14.966865
+  type: 'test'
+  ...
+# Subtest: moving subassemblies can enter either view outside the static bounds
+ok 2 - moving subassemblies can enter either view outside the static bounds
+  ---
+  duration_ms: 3.237436
+  type: 'test'
+  ...
+# Subtest: lights, uncullable objects, thawed or unregistered roots stay live
+ok 3 - lights, uncullable objects, thawed or unregistered roots stay live
+  ---
+  duration_ms: 5.781645
+  type: 'test'
+  ...
+# Subtest: a hidden batch source remains covered after its batch dissolves
+ok 4 - a hidden batch source remains covered after its batch dissolves
+  ---
+  duration_ms: 7.244913
+  type: 'test'
+  ...
+# Subtest: the replay invalidates rigid shadows on removal, movement and replacement
+ok 5 - the replay invalidates rigid shadows on removal, movement and replacement
+  ---
+  duration_ms: 5.238632
+  type: 'test'
+  ...
+# Subtest: an animated instance batch leaves the static layer after its first upload
+ok 6 - an animated instance batch leaves the static layer after its first upload
+  ---
+  duration_ms: 1.924083
+  type: 'test'
+  ...
+# Subtest: a failed dynamic pass restores caster flags and the native clear, then camera changes bypass reuse
+ok 7 - a failed dynamic pass restores caster flags and the native clear, then camera changes bypass reuse
+  ---
+  duration_ms: 5.022501
+  type: 'test'
+  ...
+# Subtest: sun culling keeps offscreen casters reaching the floor and rejects shadows moving away
+ok 8 - sun culling keeps offscreen casters reaching the floor and rejects shadows moving away
+  ---
+  duration_ms: 3.637063
+  type: 'test'
+  ...
+# Subtest: shadow culling restores Three's test on failure and refreshes for a new view
+ok 9 - shadow culling restores Three's test on failure and refreshes for a new view
+  ---
+  duration_ms: 2.193914
+  type: 'test'
+  ...
+# Subtest: a refreshed sun frustum retains casters along rays to the tilted camera edges
+ok 10 - a refreshed sun frustum retains casters along rays to the tilted camera edges
+  ---
+  duration_ms: 4.969877
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 684.603791
